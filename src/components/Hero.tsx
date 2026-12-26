@@ -1,0 +1,530 @@
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
+import { SITE, SOCIALS, type SocialKind } from "../data/portfolio";
+import { contributionWeeks, loadContributions, type ContributionData, type ContributionDay } from "../lib/contributions";
+import { hasSocialProfile, loadSocialProfile, type SocialProfile } from "../lib/social";
+import { FacebookMark, GithubMark, LinkedinMark, ResumeIcon, VerifiedMark, XMark } from "./icons";
+
+const EMPTY_FORM = { name: "", email: "", subject: "", message: "" };
+
+function formatCount(value: number | string | null | undefined) {
+    return typeof value === "number" ? value.toLocaleString("en-US") : value || "";
+}
+
+function hideBrokenImage(event: { currentTarget: HTMLImageElement }) {
+    event.currentTarget.style.display = "none";
+}
+
+function ProfileImages({ data }: { data: SocialProfile }) {
+    return (
+        <>
+            {data.cover ? <img className="profile-cover" src={data.cover} alt="" onError={hideBrokenImage} /> : null}
+            <div className="profile-avatar">
+                {data.avatar ? <img src={data.avatar} alt={data.name} onError={hideBrokenImage} /> : null}
+            </div>
+        </>
+    );
+}
+
+function GithubCard({ data }: { data: ContributionData }) {
+    const weeks = contributionWeeks(data);
+    const wrapRef = useRef<HTMLDivElement>(null);
+    const [tip, setTip] = useState<{ text: string; left: number; top: number } | null>(null);
+
+    return (
+        <div className="github-card">
+            <div className="github-head">
+                <img src={SITE.photo} alt="" />
+                <div>
+                    <div>{SITE.githubUser}</div>
+                    <p>{`${(data.total?.lastYear || 0).toLocaleString()} contributions in the last year`}</p>
+                </div>
+            </div>
+            <div className="graph-wrap" ref={wrapRef}>
+                <div
+                    className="graph"
+                    style={{ gridTemplateColumns: `repeat(${weeks.length}, minmax(0, 1fr))` }}
+                    onPointerLeave={() => setTip(null)}
+                    onPointerOver={(event) => {
+                        const cell = (event.target as HTMLElement).closest<HTMLElement>("[data-date]");
+                        const graph = event.currentTarget;
+                        if (!cell) {
+                            setTip(null);
+                            return;
+                        }
+                        const count = Number(cell.dataset.count);
+                        const date = new Date(`${cell.dataset.date}T00:00:00Z`);
+                        const label = date.toLocaleDateString("en", { day: "numeric", month: "long", timeZone: "UTC" });
+                        const tipWidth = 180;
+                        const left = Math.min(
+                            Math.max(cell.offsetLeft + cell.offsetWidth / 2, tipWidth / 2),
+                            graph.clientWidth - tipWidth / 2,
+                        );
+                        setTip({
+                            text: `${count} contribution${count > 1 ? "s" : ""} · ${label}`,
+                            left,
+                            top: cell.offsetTop,
+                        });
+                    }}
+                >
+                    {weeks.flat().map((day: ContributionDay | null, index) =>
+                        day ? (
+                            <i key={day.date} data-level={day.level} data-date={day.date} data-count={day.count} />
+                        ) : (
+                            <i key={`empty-${index}`} />
+                        ),
+                    )}
+                </div>
+                {tip ? (
+                    <div className="graph-tip" style={{ left: tip.left, top: tip.top }}>
+                        {tip.text}
+                    </div>
+                ) : null}
+            </div>
+        </div>
+    );
+}
+
+function SocialCardBody({ kind, profile, contributions }: { kind: SocialKind; profile: SocialProfile | null; contributions: ContributionData | null }) {
+    if (kind === "github") {
+        return contributions ? <GithubCard data={contributions} /> : <div className="profile-card profile-loading"><p>Loading profile…</p></div>;
+    }
+    if (!profile) {
+        return (
+            <div className={`profile-card profile-loading ${kind}-profile`}>
+                <p>Loading profile…</p>
+            </div>
+        );
+    }
+    if (kind === "x") {
+        const website = profile.website ? (
+            <a href={profile.websiteUrl || `https://${profile.website}`} target="_blank" rel="noopener noreferrer">
+                {profile.website}
+            </a>
+        ) : null;
+        const meta = [profile.location, website, profile.joined].filter(Boolean);
+        return (
+            <div className="profile-card x-profile">
+                <ProfileImages data={profile} />
+                <div className="profile-body">
+                    <div className="profile-name">
+                        {profile.name}
+                        {profile.verified ? <VerifiedMark /> : null}
+                    </div>
+                    <div className="profile-handle">{profile.handle}</div>
+                    {profile.bio ? <p className="profile-bio">{profile.bio}</p> : null}
+                    {meta.length ? (
+                        <p className="profile-meta">
+                            {meta.map((item, index) => (
+                                <span key={index}>
+                                    {index > 0 ? " · " : ""}
+                                    {item}
+                                </span>
+                            ))}
+                        </p>
+                    ) : null}
+                    <p className="profile-stats">
+                        <b>{formatCount(profile.following)}</b> Following <b>{formatCount(profile.followers)}</b> Followers
+                    </p>
+                    <a className="profile-cta x" href={profile.url} target="_blank" rel="noopener noreferrer">
+                        Follow
+                    </a>
+                </div>
+            </div>
+        );
+    }
+    if (kind === "linkedin") {
+        const stats = [profile.followers, profile.connections].filter(Boolean).join(" · ");
+        return (
+            <div className="profile-card linkedin-profile">
+                <ProfileImages data={profile} />
+                <div className="profile-body">
+                    <div className="profile-name">{profile.name}</div>
+                    {profile.location ? <p className="profile-meta">{profile.location}</p> : null}
+                    {stats ? <p className="profile-stats">{stats}</p> : null}
+                    {profile.about ? <p className="profile-bio">{profile.about}</p> : null}
+                    {profile.company ? <p className="profile-meta">{profile.company}</p> : null}
+                    {profile.school ? <p className="profile-meta">{profile.school}</p> : null}
+                    <div className="profile-actions">
+                        <a className="profile-cta linkedin" href={profile.url} target="_blank" rel="noopener noreferrer">
+                            Follow
+                        </a>
+                        <a className="profile-cta linkedin-secondary" href={profile.url} target="_blank" rel="noopener noreferrer">
+                            View profile
+                        </a>
+                    </div>
+                </div>
+            </div>
+        );
+    }
+    const facebookMeta = [profile.location, profile.education, ...(profile.details || [])]
+        .filter((item): item is string => Boolean(item))
+        .filter((item, index, list) => list.indexOf(item) === index)
+        .filter((item) => item !== "Dhaka")
+        .slice(0, 4);
+    return (
+        <div className="profile-card facebook-profile">
+            <ProfileImages data={profile} />
+            <div className="profile-body">
+                <div className="profile-name">{profile.name}</div>
+                <div className="profile-handle">{profile.handle}</div>
+                {facebookMeta.map((item) => (
+                    <p className="profile-meta" key={item}>
+                        {item}
+                    </p>
+                ))}
+                {profile.locked ? <p className="profile-lock">This profile is locked. Only friends can see what is shared.</p> : null}
+                <a className="profile-cta facebook" href={profile.url} target="_blank" rel="noopener noreferrer">
+                    View profile
+                </a>
+            </div>
+        </div>
+    );
+}
+
+function SocialIcon({ kind }: { kind: SocialKind }) {
+    if (kind === "github") return <GithubMark />;
+    if (kind === "linkedin") return <LinkedinMark />;
+    if (kind === "facebook") return <FacebookMark />;
+    return <XMark />;
+}
+
+export default function Hero() {
+    const emailWrap = useRef<HTMLDivElement>(null);
+    const socialsRef = useRef<HTMLDivElement>(null);
+    const cardRef = useRef<HTMLDivElement>(null);
+    const innerRef = useRef<HTMLDivElement>(null);
+    const [copied, setCopied] = useState(false);
+    const [contactOpen, setContactOpen] = useState(false);
+    const [contactLeaving, setContactLeaving] = useState(false);
+    const [form, setForm] = useState(EMPTY_FORM);
+    const [status, setStatus] = useState("");
+    const [sending, setSending] = useState(false);
+    const [cardKind, setCardKind] = useState<SocialKind | null>(null);
+    const [cardError, setCardError] = useState(false);
+    const [cardLeaving, setCardLeaving] = useState(false);
+    const [fly, setFly] = useState<"from-left" | "from-right" | "">("");
+    const [profiles, setProfiles] = useState<Partial<Record<SocialKind, SocialProfile>>>({});
+    const [contributions, setContributions] = useState<ContributionData | null>(null);
+    const cardIndex = useRef(-1);
+    const requestId = useRef(0);
+    const hideContactTimer = useRef(0);
+    const hideCardTimer = useRef(0);
+    const contactCloseTimer = useRef(0);
+    const cardCloseTimer = useRef(0);
+
+    useEffect(() => {
+        void loadContributions().then(setContributions);
+        (["x", "linkedin", "facebook"] as const).forEach((network) => {
+            void loadSocialProfile(network)
+                .then((profile) => setProfiles((current) => ({ ...current, [network]: profile })))
+                .catch(() => {});
+        });
+    }, []);
+
+    const copyEmail = async () => {
+        try {
+            await navigator.clipboard.writeText(SITE.email);
+        } catch {
+            const field = document.createElement("textarea");
+            field.value = SITE.email;
+            field.setAttribute("readonly", "");
+            field.style.position = "fixed";
+            field.style.left = "-9999px";
+            document.body.appendChild(field);
+            field.select();
+            document.execCommand("copy");
+            field.remove();
+        }
+        setCopied(true);
+        window.setTimeout(() => setCopied(false), 3000);
+    };
+
+    const openContact = () => {
+        window.clearTimeout(hideContactTimer.current);
+        window.clearTimeout(contactCloseTimer.current);
+        setContactLeaving(false);
+        setContactOpen(true);
+    };
+
+    const hideContact = () => {
+        setContactLeaving(true);
+        window.clearTimeout(contactCloseTimer.current);
+        contactCloseTimer.current = window.setTimeout(() => {
+            setContactOpen(false);
+            setContactLeaving(false);
+        }, 150);
+    };
+
+    const closeContactSoon = () => {
+        window.clearTimeout(hideContactTimer.current);
+        hideContactTimer.current = window.setTimeout(() => {
+            const wrap = emailWrap.current;
+            if (wrap && !(wrap.matches(":hover") || wrap.contains(document.activeElement))) hideContact();
+        }, 120);
+    };
+
+    const submitContact = async (event: FormEvent<HTMLFormElement>) => {
+        event.preventDefault();
+        setSending(true);
+        setStatus("");
+        try {
+            const response = await fetch("/contact", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(form),
+            });
+            const data = (await response.json().catch(() => null)) as { error?: string } | null;
+            if (!response.ok) throw new Error(data?.error || "Could not send the message.");
+            setForm(EMPTY_FORM);
+            setStatus("Message sent. I’ll get back to you soon.");
+        } catch (error) {
+            setStatus(error instanceof Error ? error.message : "Could not send the message.");
+        } finally {
+            setSending(false);
+        }
+    };
+
+    const placeCard = (link: HTMLElement, instant: boolean) => {
+        const card = cardRef.current;
+        const inner = innerRef.current;
+        if (!card || !inner) return;
+        const center = link.offsetLeft + link.offsetWidth / 2;
+        card.style.transitionDuration = instant ? "0s" : "";
+        card.style.left = `${center}px`;
+        card.style.width = "auto";
+        card.style.height = "auto";
+        card.style.width = `${inner.offsetWidth}px`;
+        card.style.height = `${inner.offsetHeight}px`;
+        if (instant) {
+            window.setTimeout(() => {
+                card.style.transitionDuration = "";
+            }, 0);
+        }
+    };
+
+    const showCard = (link: HTMLElement, kind: SocialKind, instant: boolean) => {
+        window.clearTimeout(hideCardTimer.current);
+        window.clearTimeout(cardCloseTimer.current);
+        setCardLeaving(false);
+        const links = [...(socialsRef.current?.querySelectorAll<HTMLElement>(".social") || [])];
+        const nextIndex = links.indexOf(link);
+        const direction = cardIndex.current < 0 ? 0 : Math.max(Math.min(nextIndex - cardIndex.current, 1), -1);
+        const firstOpen = cardKind === null;
+        cardIndex.current = nextIndex;
+        const id = ++requestId.current;
+        setCardKind(kind);
+        setCardError(false);
+        setFly(!firstOpen && direction !== 0 ? (direction > 0 ? "from-right" : "from-left") : "");
+        if (kind !== "github" && !hasSocialProfile(kind) && !profiles[kind]) {
+            window.setTimeout(() => placeCard(link, true), 0);
+        }
+        const load =
+            kind === "github"
+                ? loadContributions().then((data) => {
+                      if (id === requestId.current) setContributions(data);
+                  })
+                : loadSocialProfile(kind).then((profile) => {
+                      if (id === requestId.current) setProfiles((current) => ({ ...current, [kind]: profile }));
+                  });
+        void load
+            .catch(() => {
+                if (id === requestId.current) setCardError(true);
+            })
+            .finally(() => {
+                if (id !== requestId.current) return;
+                window.setTimeout(() => placeCard(link, firstOpen || instant), 0);
+            });
+    };
+
+    const hideCard = () => {
+        setCardLeaving(true);
+        window.clearTimeout(cardCloseTimer.current);
+        cardCloseTimer.current = window.setTimeout(() => {
+            setCardKind(null);
+            setCardLeaving(false);
+            setFly("");
+            cardIndex.current = -1;
+        }, 150);
+    };
+
+    useLayoutEffect(() => {
+        if (!cardKind || !cardRef.current || !innerRef.current) return;
+        const links = [...(socialsRef.current?.querySelectorAll<HTMLElement>(".social") || [])];
+        const link = links[cardIndex.current];
+        if (link) placeCard(link, false);
+    }, [cardKind, profiles, contributions, cardError]);
+
+    return (
+        <section id="hero" className="section hero">
+            <h1>{SITE.name}</h1>
+            <div className="lede">
+                <p>
+                    👋 Hey! I'm a <strong>full-stack developer</strong> with 4+ years of experience, building with
+                    Laravel, PHP, React, and WordPress plugins. Based in <strong>Dhaka, Bangladesh 🇧🇩</strong>, I&nbsp;work{" "}
+                    <strong>remotely</strong>.
+                </p>
+                <p>
+                    I currently work at <strong>bPlugins</strong>, shipping WordPress plugins used by a large
+                    WordPress.org audience. I like building complete products, from APIs to interfaces.
+                </p>
+                <p>
+                    On the side, I create and maintain ⭐ <strong>open-source</strong> projects on GitHub, including a
+                    Laravel contribution to the framework ecosystem.
+                </p>
+            </div>
+            <div className="contact-row">
+                <div
+                    className="email-wrap"
+                    ref={emailWrap}
+                    onPointerEnter={(event) => {
+                        if (event.pointerType === "mouse") openContact();
+                    }}
+                    onFocus={openContact}
+                    onPointerLeave={closeContactSoon}
+                    onBlur={(event) => {
+                        if (!event.currentTarget.contains(event.relatedTarget as Node)) hideContact();
+                    }}
+                >
+                    <button
+                        className="copy-email"
+                        type="button"
+                        data-copied={copied ? "true" : undefined}
+                        onClick={() => void copyEmail()}
+                    >
+                        <span className="copy-label">Copy my email</span>
+                        <span className="copied-label" aria-hidden="true">
+                            Email copied!
+                        </span>
+                    </button>
+                    <div
+                        className={`hover-card contact-popup${contactLeaving ? " is-leaving" : ""}`}
+                        hidden={!contactOpen}
+                    >
+                        <div className="contact-inner">
+                            <div className="contact-head">
+                                <strong>Send a message</strong>
+                                <p>I’ll get back to you soon.</p>
+                            </div>
+                            <form id="contact-form" onSubmit={(event) => void submitContact(event)}>
+                                <label>
+                                    Name
+                                    <input
+                                        name="name"
+                                        type="text"
+                                        autoComplete="name"
+                                        placeholder="e.g. Amin Muhammad"
+                                        required
+                                        value={form.name}
+                                        onChange={(event) => setForm((current) => ({ ...current, name: event.target.value }))}
+                                    />
+                                </label>
+                                <label>
+                                    Email
+                                    <input
+                                        name="email"
+                                        type="email"
+                                        autoComplete="email"
+                                        placeholder="e.g. amin@example.com"
+                                        required
+                                        value={form.email}
+                                        onChange={(event) => setForm((current) => ({ ...current, email: event.target.value }))}
+                                    />
+                                </label>
+                                <label>
+                                    Subject
+                                    <input
+                                        name="subject"
+                                        type="text"
+                                        placeholder="Regarding your project..."
+                                        required
+                                        value={form.subject}
+                                        onChange={(event) => setForm((current) => ({ ...current, subject: event.target.value }))}
+                                    />
+                                </label>
+                                <label>
+                                    Message
+                                    <textarea
+                                        name="message"
+                                        rows={2}
+                                        placeholder="Write your message here..."
+                                        required
+                                        value={form.message}
+                                        onChange={(event) => setForm((current) => ({ ...current, message: event.target.value }))}
+                                    />
+                                </label>
+                                <button className="send-btn" type="submit" disabled={sending}>
+                                    {sending ? "Sending..." : "Send message"}
+                                </button>
+                                {status ? <p className="contact-success">{status}</p> : null}
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                <div
+                    className="socials"
+                    ref={socialsRef}
+                    onPointerLeave={() => {
+                        hideCardTimer.current = window.setTimeout(() => {
+                            const socials = socialsRef.current;
+                            if (socials && !(socials.matches(":hover") || socials.contains(document.activeElement))) {
+                                hideCard();
+                            }
+                        }, 80);
+                    }}
+                    onBlur={(event) => {
+                        if (!event.currentTarget.contains(event.relatedTarget as Node)) hideCard();
+                    }}
+                >
+                    {SOCIALS.map((social) => (
+                        <a
+                            key={social.kind}
+                            className="social"
+                            href={social.href}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label={social.label}
+                            onPointerEnter={(event) => {
+                                if (event.pointerType && event.pointerType !== "mouse") return;
+                                showCard(event.currentTarget, social.kind, cardKind === null);
+                            }}
+                            onFocus={(event) => showCard(event.currentTarget, social.kind, true)}
+                        >
+                            <SocialIcon kind={social.kind} />
+                        </a>
+                    ))}
+                    <div
+                        ref={cardRef}
+                        className={`hover-card social-card${cardLeaving ? " is-leaving" : ""}`}
+                        hidden={!cardKind}
+                    >
+                        <div ref={innerRef} className={`social-card-inner${fly ? ` is-fly-in ${fly}` : ""}`}>
+                            {cardKind && cardError ? (
+                                <div className={`profile-card profile-loading ${cardKind}-profile`}>
+                                    <p>Could not load this profile.</p>
+                                    <a
+                                        className={`profile-cta ${cardKind}`}
+                                        href={SOCIALS.find((item) => item.kind === cardKind)?.href}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                    >
+                                        Open profile
+                                    </a>
+                                </div>
+                            ) : cardKind ? (
+                                <SocialCardBody
+                                    kind={cardKind}
+                                    profile={cardKind === "github" ? null : profiles[cardKind] || null}
+                                    contributions={contributions}
+                                />
+                            ) : null}
+                        </div>
+                    </div>
+                    <div className="socials-hit" aria-hidden="true"></div>
+                </div>
+                <a className="social resume-link" href={SITE.resume} target="_blank" rel="noopener noreferrer" aria-label="Resume">
+                    <ResumeIcon />
+                </a>
+            </div>
+        </section>
+    );
+}
