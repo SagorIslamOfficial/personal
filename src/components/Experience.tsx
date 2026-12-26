@@ -1,0 +1,94 @@
+import { useState } from "react";
+import { JOBS, VISIBLE_JOBS, type Job } from "../data/portfolio";
+import { ExperienceIcon } from "./icons";
+
+function JobCard({ job }: { job: Job }) {
+    const [expanded, setExpanded] = useState(false);
+    const chips = expanded ? [...job.stack, ...job.extraStack] : job.stack;
+
+    return (
+        <li>
+            <div>
+                <p className="period">{job.period}</p>
+                <h3>
+                    {job.company ? (
+                        <>
+                            <span>{job.role}</span>
+                            <a className="company-link" href={job.companyUrl} target="_blank" rel="noopener noreferrer">
+                                <img src={job.logo} alt="" width={24} height={24} />
+                                <span>{job.company}</span>
+                            </a>
+                        </>
+                    ) : (
+                        job.role
+                    )}
+                </h3>
+            </div>
+            <ul className="bullets">
+                {job.bullets.map((bullet) => (
+                    <li key={bullet.text} tabIndex={0} data-tip={bullet.tip}>
+                        {bullet.text}
+                    </li>
+                ))}
+            </ul>
+            <ul className="chips">
+                {chips.map((item) => (
+                    <li key={item.name}>
+                        <a href={item.href} target="_blank" rel="noopener noreferrer">
+                            <img src={item.icon} alt="" /> {item.name}
+                        </a>
+                    </li>
+                ))}
+                {job.extraStack.length > 0 && (
+                    <li className="chip-toggle-item">
+                        <button
+                            className="see-more"
+                            type="button"
+                            aria-expanded={expanded}
+                            onClick={() => setExpanded((open) => !open)}
+                        >
+                            {expanded ? "See less" : "See more"}
+                        </button>
+                    </li>
+                )}
+            </ul>
+        </li>
+    );
+}
+
+export default function Experience() {
+    const [open, setOpen] = useState(false);
+    const visible = JOBS.slice(0, VISIBLE_JOBS);
+    const extra = JOBS.slice(VISIBLE_JOBS);
+
+    return (
+        <section id="experience" className="section">
+            <div className="section-title">
+                <ExperienceIcon />
+                <h2>Experience</h2>
+            </div>
+            <div className="experience-list">
+                <ul className="jobs">
+                    {visible.map((job) => (
+                        <JobCard key={job.period} job={job} />
+                    ))}
+                </ul>
+                <div hidden={!open}>
+                    <ul className="jobs">
+                        {extra.map((job) => (
+                            <JobCard key={job.period} job={job} />
+                        ))}
+                    </ul>
+                </div>
+                <button
+                    className="see-more"
+                    type="button"
+                    aria-expanded={open}
+                    onClick={() => setOpen((current) => !current)}
+                >
+                    {open ? "See less" : "See more"}
+                </button>
+            </div>
+        </section>
+    );
+}
