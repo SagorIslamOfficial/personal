@@ -1,8 +1,5 @@
 const EMAIL = "sagor_islam@icloud.com";
 const PHOTO = "/assets/images/image-of-md-alamin-islam.png";
-const RESUME =
-    "https://drive.google.com/file/d/1brREhxQxVv_n_xpVLEasWeRWy6Vr-Ksp/view?usp=drive_link";
-
 const menu = document.getElementById("menu");
 const panel = document.getElementById("menu-panel");
 const copyBtn = document.getElementById("copy-email");
@@ -12,8 +9,8 @@ const contactSuccess = document.getElementById("contact-success");
 const socials = document.getElementById("socials");
 const socialCard = document.getElementById("social-card");
 const socialInner = document.getElementById("social-card-inner");
-const educationMore = document.getElementById("education-more");
-const educationToggle = document.getElementById("education-toggle");
+const experienceMore = document.getElementById("experience-more");
+const experienceToggle = document.getElementById("experience-toggle");
 const statusItems = [...document.querySelectorAll(".status-item")];
 
 const isMac = /Mac|iPhone|iPad|iPod/.test(navigator.platform);
@@ -39,8 +36,12 @@ let selected = 0;
 let contributions = null;
 let cardKind = null;
 let cardIndex = -1;
+let socialRequest = 0;
 let hideCardTimer = 0;
 let hideContactTimer = 0;
+let menuCloseTimer = 0;
+let socialHideTimer = 0;
+let contactHideTimer = 0;
 
 function applyTheme(next) {
     theme = next;
@@ -78,22 +79,79 @@ function setSelected(index) {
     items.forEach((item, i) => item.classList.toggle("is-selected", i === selected));
 }
 
+let menuOpenTimer = 0;
+
+function clearPanelVars() {
+    panel.style.removeProperty("--panel-height");
+    panel.style.removeProperty("--panel-from");
+    panel.style.removeProperty("--panel-pad");
+    panel.style.removeProperty("--panel-pad-from");
+    panel.style.removeProperty("--panel-opacity-from");
+}
+
+function resetPanelMotion() {
+    window.clearTimeout(menuCloseTimer);
+    window.clearTimeout(menuOpenTimer);
+    menuCloseTimer = 0;
+    menuOpenTimer = 0;
+    panel.classList.remove("is-closing", "is-opening");
+    clearPanelVars();
+}
+
+function finishOpen() {
+    if (!menuOpen) return;
+    panel.classList.remove("is-opening");
+    clearPanelVars();
+}
+
+function finishClose() {
+    if (menuOpen) return;
+    panel.hidden = true;
+    resetPanelMotion();
+}
+
 function closeMenu() {
     if (!menuOpen) return;
     menuOpen = false;
     menu.classList.remove("is-open");
-    panel.hidden = true;
+    if (panel.hidden) return;
+    panel.classList.remove("is-opening");
+    window.clearTimeout(menuOpenTimer);
+    window.clearTimeout(menuCloseTimer);
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        finishClose();
+        return;
+    }
+    const height = panel.getBoundingClientRect().height;
+    const paddingBottom = Number.parseFloat(getComputedStyle(panel).paddingBottom) || 0;
+    panel.style.setProperty("--panel-height", `${height}px`);
+    panel.style.setProperty("--panel-pad", `${paddingBottom}px`);
+    panel.classList.add("is-closing");
+    menuCloseTimer = window.setTimeout(finishClose, 450);
 }
 
 function openMenu() {
+    const fromHeight = panel.hidden ? 0 : panel.getBoundingClientRect().height;
+    const fromPad = panel.hidden ? 0 : Number.parseFloat(getComputedStyle(panel).paddingBottom) || 0;
+    const fromOpacity = panel.hidden ? 0 : Number.parseFloat(getComputedStyle(panel).opacity) || 0;
+    resetPanelMotion();
     if (menuOpen) return;
     menuOpen = true;
     menu.classList.add("is-open");
     panel.hidden = false;
-    panel.classList.add("is-opening");
     renderMenu();
     setSelected(window.innerWidth < 480 ? -1 : 0);
-    window.setTimeout(() => panel.classList.remove("is-opening"), 400);
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const height = panel.getBoundingClientRect().height;
+    const paddingBottom = Number.parseFloat(getComputedStyle(panel).paddingBottom) || 0;
+    panel.style.setProperty("--panel-from", `${Math.min(fromHeight, height)}px`);
+    panel.style.setProperty("--panel-height", `${height}px`);
+    panel.style.setProperty("--panel-pad-from", `${fromHeight > 0 ? fromPad : 0}px`);
+    panel.style.setProperty("--panel-pad", `${paddingBottom}px`);
+    panel.style.setProperty("--panel-opacity-from", String(fromHeight > 0 ? fromOpacity : 0));
+    void panel.offsetHeight;
+    panel.classList.add("is-opening");
+    menuOpenTimer = window.setTimeout(finishOpen, 420);
 }
 
 function toggleMenu() {
@@ -120,9 +178,6 @@ function renderMenu() {
         <button class="menu-item" data-menu-item data-action="experience">${ICONS.experience} Experience</button>
         <button class="menu-item" data-menu-item data-action="projects">${ICONS.projects} Projects</button>
         <button class="menu-item" data-menu-item data-action="stack">${ICONS.stack} Stack</button>
-        <hr class="menu-rule" />
-        <div class="menu-label">Links</div>
-        <a class="menu-item" data-menu-item href="${RESUME}" target="_blank" rel="noopener noreferrer">${ICONS.resume} Resume ${ICONS.ext}</a>
         <hr class="menu-rule" />
         <div class="menu-label">Theme</div>
         <div class="theme-grid">
@@ -169,16 +224,28 @@ const emailWrap = copyBtn.closest(".email-wrap");
 
 function openContact() {
     window.clearTimeout(hideContactTimer);
+    window.clearTimeout(contactHideTimer);
     contactPopup.hidden = false;
+    contactPopup.classList.remove("is-leaving");
     contactPopup.classList.add("is-entering");
     requestAnimationFrame(() => contactPopup.classList.remove("is-entering"));
+}
+
+function hideContact() {
+    if (contactPopup.hidden) return;
+    contactPopup.classList.add("is-leaving");
+    window.clearTimeout(contactHideTimer);
+    contactHideTimer = window.setTimeout(() => {
+        contactPopup.hidden = true;
+        contactPopup.classList.remove("is-leaving");
+    }, 150);
 }
 
 function closeContactSoon() {
     window.clearTimeout(hideContactTimer);
     hideContactTimer = window.setTimeout(() => {
         if (!(emailWrap.matches(":hover") || emailWrap.contains(document.activeElement))) {
-            contactPopup.hidden = true;
+            hideContact();
         }
     }, 120);
 }
@@ -190,7 +257,7 @@ emailWrap.addEventListener("focusin", openContact);
 copyBtn.addEventListener("focus", openContact);
 emailWrap.addEventListener("pointerleave", closeContactSoon);
 emailWrap.addEventListener("focusout", (event) => {
-    if (!emailWrap.contains(event.relatedTarget)) contactPopup.hidden = true;
+    if (!emailWrap.contains(event.relatedTarget)) hideContact();
 });
 
 contactForm.addEventListener("submit", (event) => {
@@ -247,6 +314,62 @@ function formatCount(data) {
     return `${(data.total?.lastYear || 0).toLocaleString()} contributions in the last year`;
 }
 
+const socialProfiles = new Map();
+const SOCIAL_FALLBACK = {
+    x: { avatar: "./assets/social/x-avatar.jpg", cover: "./assets/social/x-banner.jpg" },
+    linkedin: { avatar: "./assets/social/linkedin-avatar.jpg", cover: "./assets/social/linkedin-cover.jpg" },
+    facebook: { avatar: "./assets/social/facebook-avatar.jpg", cover: "./assets/social/facebook-cover.jpg" },
+};
+
+function escapeHtml(value) {
+    return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+}
+
+function formatSocialCount(value) {
+    return typeof value === "number" ? value.toLocaleString("en-US") : escapeHtml(value);
+}
+
+async function loadSocialProfile(network) {
+    if (socialProfiles.has(network)) return socialProfiles.get(network);
+    const pending = fetch(`/api/social-profile?network=${encodeURIComponent(network)}`)
+        .then(async (response) => {
+            const data = await response.json();
+            if (!response.ok) throw new Error(data.error || "Profile fetch failed");
+            return data;
+        })
+        .catch((error) => {
+            socialProfiles.delete(network);
+            throw error;
+        });
+    socialProfiles.set(network, pending);
+    return pending;
+}
+
+function profileImages(network, data) {
+    const fallback = SOCIAL_FALLBACK[network];
+    const cover = data.cover || fallback.cover;
+    const avatar = data.avatar || fallback.avatar;
+    return {
+        cover: `<img class="profile-cover" src="${escapeHtml(cover)}" alt="" onerror="this.onerror=null;this.src='${fallback.cover}'" />`,
+        avatar: `<img src="${escapeHtml(avatar)}" alt="${escapeHtml(data.name || "")}" onerror="this.onerror=null;this.src='${fallback.avatar}'" />`,
+    };
+}
+
+function loadingCard(kind) {
+    return `<div class="profile-card profile-loading ${kind}-profile"><p>Loading profile…</p></div>`;
+}
+
+function errorCard(kind, url) {
+    return `<div class="profile-card profile-loading ${kind}-profile">
+        <p>Could not load this profile.</p>
+        <a class="profile-cta ${kind}" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">Open profile</a>
+    </div>`;
+}
+
 async function cardHtml(kind) {
     if (kind === "github") {
         const data = await loadContributions();
@@ -261,31 +384,68 @@ async function cardHtml(kind) {
             ${graphHtml(data)}
         </div>`;
     }
-    if (kind === "linkedin") {
-        return `<div class="profile-card">
-            <div class="linkedin-banner"></div>
-            <div class="profile-avatar"><img src="${PHOTO}" alt="" /></div>
+    const data = await loadSocialProfile(kind);
+    const images = profileImages(kind, data);
+    if (kind === "x") {
+        const website = data.website
+            ? `<a href="${escapeHtml(data.websiteUrl || `https://${data.website}`)}" target="_blank" rel="noopener noreferrer">${escapeHtml(data.website)}</a>`
+            : "";
+        const meta = [
+            data.location ? escapeHtml(data.location) : "",
+            website,
+            data.joined ? escapeHtml(data.joined) : "",
+        ]
+            .filter(Boolean)
+            .join(" · ");
+        return `<div class="profile-card x-profile">
+            ${images.cover}
+            <div class="profile-avatar">${images.avatar}</div>
             <div class="profile-body">
                 <div class="profile-name">
-                    Muhammad Alamin Islam
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12.75 11.25 15 15 9.75m-3-7.036A11.96 11.96 0 0 1 3.598 6 12 12 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285"/></svg>
+                    ${escapeHtml(data.name)}
+                    ${data.verified ? `<svg class="verified x-verified" viewBox="0 0 24 24" aria-label="Verified account"><path fill="currentColor" d="M12 2.2 14.1 4l2.7-.3 1.1 2.5 2.5 1.1-.3 2.7L22 12l-1.9 2.1.3 2.7-2.5 1.1-1.1 2.5-2.7-.3L12 21.8 9.9 20l-2.7.3-1.1-2.5-2.5-1.1.3-2.7L2 12l1.9-2.1-.3-2.7 2.5-1.1L7.2 3.7 9.9 4 12 2.2Zm-1.1 12.7 5-5-1.2-1.2-3.8 3.8-1.7-1.7-1.2 1.2 2.9 2.9Z"/></svg>` : ""}
                 </div>
-                <div class="profile-foot">
-                    <p>Full Stack Developer<br />Dhaka, Bangladesh</p>
-                    <a class="profile-cta linkedin" href="https://www.linkedin.com/in/sagorislamofficial" target="_blank" rel="noopener noreferrer">Connect</a>
+                <div class="profile-handle">${escapeHtml(data.handle)}</div>
+                ${data.bio ? `<p class="profile-bio">${escapeHtml(data.bio)}</p>` : ""}
+                ${meta ? `<p class="profile-meta">${meta}</p>` : ""}
+                <p class="profile-stats"><b>${formatSocialCount(data.following)}</b> Following <b>${formatSocialCount(data.followers)}</b> Followers</p>
+                <a class="profile-cta x" href="${escapeHtml(data.url)}" target="_blank" rel="noopener noreferrer">Follow</a>
+            </div>
+        </div>`;
+    }
+    if (kind === "linkedin") {
+        const stats = [data.followers, data.connections].filter(Boolean).join(" · ");
+        return `<div class="profile-card linkedin-profile">
+            ${images.cover}
+            <div class="profile-avatar">${images.avatar}</div>
+            <div class="profile-body">
+                <div class="profile-name">${escapeHtml(data.name)}</div>
+                ${data.location ? `<p class="profile-meta">${escapeHtml(data.location)}</p>` : ""}
+                ${stats ? `<p class="profile-stats">${escapeHtml(stats)}</p>` : ""}
+                ${data.about ? `<p class="profile-bio">${escapeHtml(data.about)}</p>` : ""}
+                ${data.company ? `<p class="profile-meta">${escapeHtml(data.company)}</p>` : ""}
+                ${data.school ? `<p class="profile-meta">${escapeHtml(data.school)}</p>` : ""}
+                <div class="profile-actions">
+                    <a class="profile-cta linkedin" href="${escapeHtml(data.url)}" target="_blank" rel="noopener noreferrer">Follow</a>
+                    <a class="profile-cta linkedin-secondary" href="${escapeHtml(data.url)}" target="_blank" rel="noopener noreferrer">View profile</a>
                 </div>
             </div>
         </div>`;
     }
-    return `<div class="profile-card">
-        <div class="facebook-banner"></div>
-        <div class="profile-avatar"><img src="${PHOTO}" alt="" /></div>
+    const facebookMeta = [data.location, data.education, ...(data.details || [])]
+        .filter(Boolean)
+        .filter((item, index, list) => list.indexOf(item) === index)
+        .filter((item) => item !== "Dhaka")
+        .slice(0, 4);
+    return `<div class="profile-card facebook-profile">
+        ${images.cover}
+        <div class="profile-avatar">${images.avatar}</div>
         <div class="profile-body">
-            <div class="profile-name">Muhammad Alamin Islam</div>
-            <div class="profile-foot">
-                <p>SagorIslamOfficial<br />Dhaka, Bangladesh</p>
-                <a class="profile-cta facebook" href="https://www.facebook.com/SagorIslamOfficial" target="_blank" rel="noopener noreferrer">Follow</a>
-            </div>
+            <div class="profile-name">${escapeHtml(data.name)}</div>
+            <div class="profile-handle">${escapeHtml(data.handle)}</div>
+            ${facebookMeta.map((item) => `<p class="profile-meta">${escapeHtml(item)}</p>`).join("")}
+            ${data.locked ? `<p class="profile-lock">This profile is locked. Only friends can see what is shared.</p>` : ""}
+            <a class="profile-cta facebook" href="${escapeHtml(data.url)}" target="_blank" rel="noopener noreferrer">View profile</a>
         </div>
     </div>`;
 }
@@ -309,13 +469,31 @@ function placeCard(link, instant) {
 
 async function showSocialCard(link, instant) {
     window.clearTimeout(hideCardTimer);
+    window.clearTimeout(socialHideTimer);
+    socialCard.classList.remove("is-leaving");
     const links = [...socials.querySelectorAll(".social")];
     const nextIndex = links.indexOf(link);
     const direction = cardIndex < 0 ? 0 : Math.max(Math.min(nextIndex - cardIndex, 1), -1);
     const firstOpen = socialCard.hidden;
     cardIndex = nextIndex;
     cardKind = link.dataset.card;
-    socialInner.innerHTML = await cardHtml(cardKind);
+    const requestId = ++socialRequest;
+    if (cardKind !== "github" && !socialProfiles.has(cardKind)) {
+        socialInner.innerHTML = loadingCard(cardKind);
+        socialCard.hidden = false;
+        placeCard(link, true);
+    }
+    try {
+        socialInner.innerHTML = await cardHtml(cardKind);
+    } catch {
+        const urls = {
+            x: "https://x.com/DevSagorIslam",
+            linkedin: "https://www.linkedin.com/in/sagorislamofficial",
+            facebook: "https://www.facebook.com/SagorIslamOfficial",
+        };
+        socialInner.innerHTML = errorCard(cardKind, urls[cardKind] || "#");
+    }
+    if (requestId !== socialRequest) return;
     socialInner.classList.remove("is-fly-in", "from-left", "from-right");
     if (!firstOpen && direction !== 0) {
         socialInner.classList.add("is-fly-in", direction > 0 ? "from-right" : "from-left");
@@ -367,20 +545,27 @@ socials.querySelectorAll(".social").forEach((link) => {
     link.addEventListener("focus", () => showSocialCard(link, true));
 });
 
+function hideSocialCard() {
+    if (socialCard.hidden) return;
+    socialCard.classList.add("is-leaving");
+    window.clearTimeout(socialHideTimer);
+    socialHideTimer = window.setTimeout(() => {
+        socialCard.hidden = true;
+        socialCard.classList.remove("is-leaving");
+        cardIndex = -1;
+        cardKind = null;
+    }, 150);
+}
+
 socials.addEventListener("pointerleave", () => {
     hideCardTimer = window.setTimeout(() => {
         if (!(socials.matches(":hover") || socials.contains(document.activeElement))) {
-            socialCard.hidden = true;
-            cardIndex = -1;
-            cardKind = null;
+            hideSocialCard();
         }
     }, 80);
 });
 socials.addEventListener("focusout", (event) => {
-    if (!socials.contains(event.relatedTarget)) {
-        socialCard.hidden = true;
-        cardIndex = -1;
-    }
+    if (!socials.contains(event.relatedTarget)) hideSocialCard();
 });
 
 menu.addEventListener("mouseenter", () => {
@@ -388,6 +573,11 @@ menu.addEventListener("mouseenter", () => {
 });
 menu.addEventListener("mouseleave", () => {
     if (!menuBusy && window.matchMedia("(pointer: fine)").matches) closeMenu();
+});
+panel.addEventListener("animationend", (event) => {
+    if (event.target !== panel) return;
+    if (event.animationName === "panel-out") finishClose();
+    if (event.animationName === "panel-in") finishOpen();
 });
 menu.querySelector(".menu-bar").addEventListener("click", (event) => {
     if (window.matchMedia("(pointer: fine)").matches && window.innerWidth >= 640) return;
@@ -433,11 +623,46 @@ document.addEventListener("click", (event) => {
     if (!menu.contains(event.target)) closeMenu();
 });
 
-educationToggle.addEventListener("click", () => {
-    const open = educationMore.hidden;
-    educationMore.hidden = !open;
-    educationToggle.setAttribute("aria-expanded", String(open));
-    educationToggle.textContent = open ? "See less" : "See more";
+experienceToggle.addEventListener("click", () => {
+    const open = experienceMore.hidden;
+    experienceMore.hidden = !open;
+    experienceToggle.setAttribute("aria-expanded", String(open));
+    experienceToggle.textContent = open ? "See less" : "See more";
+});
+
+document.querySelectorAll(".chip-toggle").forEach((button) => {
+    button.addEventListener("click", () => {
+        const extras = [...button.closest(".chips").querySelectorAll(".chip-extra")];
+        const open = extras.some((item) => item.hidden);
+        extras.forEach((item) => {
+            item.hidden = !open;
+        });
+        button.setAttribute("aria-expanded", String(open));
+        button.textContent = open ? "See less" : "See more";
+    });
+});
+
+document.querySelectorAll(".project-card").forEach((card) => {
+    const images = [...card.querySelectorAll(".project-image")];
+    const dots = [...card.querySelectorAll(".project-dots button")];
+    dots.forEach((dot, index) => {
+        dot.addEventListener("click", () => {
+            images.forEach((image, i) => image.classList.toggle("is-active", i === index));
+            dots.forEach((item, i) => item.classList.toggle("is-active", i === index));
+        });
+    });
+});
+
+const projectsToggle = document.getElementById("projects-toggle");
+const extraProjects = [...document.querySelectorAll(".project-item.is-extra")];
+projectsToggle?.addEventListener("click", () => {
+    const open = projectsToggle.getAttribute("aria-expanded") !== "true";
+    extraProjects.forEach((item, index) => {
+        item.hidden = !open;
+        item.style.setProperty("--i", String(index));
+    });
+    projectsToggle.setAttribute("aria-expanded", String(open));
+    projectsToggle.textContent = open ? "See less" : "See more";
 });
 
 window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
@@ -447,3 +672,6 @@ window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () 
 setInterval(rotateStatus, 4000);
 applyTheme(theme);
 loadContributions();
+["x", "linkedin", "facebook"].forEach((network) => {
+    loadSocialProfile(network).catch(() => {});
+});

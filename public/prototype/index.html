@@ -100,7 +100,7 @@
                 <h1>Muhammad Alamin Islam</h1>
                 <div class="lede">
                     <p>
-                        👋 Hey! I'm a <strong>full-stack developer</strong> with 3 years of experience,
+                        👋 Hey! I'm a <strong>full-stack developer</strong> with 4+ years of experience,
                         building with Laravel, PHP, React, and WordPress plugins. Based in
                         <strong>Dhaka, Bangladesh 🇧🇩</strong>, I&nbsp;work <strong>remotely</strong>.
                     </p>
@@ -129,30 +129,42 @@
                                 <form id="contact-form">
                                     <label>
                                         Name
-                                        <input name="name" type="text" autocomplete="name" required />
+                                        <input
+                                            name="name"
+                                            type="text"
+                                            autocomplete="name"
+                                            placeholder="e.g. Amin Muhammad"
+                                            required
+                                        />
                                     </label>
                                     <label>
                                         Email
-                                        <input name="email" type="email" autocomplete="email" required />
+                                        <input
+                                            name="email"
+                                            type="email"
+                                            autocomplete="email"
+                                            placeholder="e.g. amin@example.com"
+                                            required
+                                        />
                                     </label>
                                     <label>
                                         Subject
-                                        <input name="subject" type="text" required />
+                                        <input
+                                            name="subject"
+                                            type="text"
+                                            placeholder="Regarding your project..."
+                                            required
+                                        />
                                     </label>
                                     <label>
                                         Message
-                                        <textarea name="message" rows="2" required></textarea>
+                                        <textarea
+                                            name="message"
+                                            rows="2"
+                                            placeholder="Write your message here..."
+                                            required
+                                        ></textarea>
                                     </label>
-                                    <dl class="contact-meta">
-                                        <div>
-                                            <dt>Phone</dt>
-                                            <dd>+880 1933-126-160</dd>
-                                        </div>
-                                        <div>
-                                            <dt>Location</dt>
-                                            <dd>Mirpur 12, Dhaka-1216, Bangladesh</dd>
-                                        </div>
-                                    </dl>
                                     <button class="send-btn" type="submit">Send message</button>
                                     <p id="contact-success" class="contact-success" hidden>
                                         Message sent. I’ll get back to you soon.
@@ -200,7 +212,21 @@
                         >
                             <svg viewBox="0 0 24 24" aria-hidden="true">
                                 <path
-                                    d="M14.5 8.5V6.8c0-.7.5-1.3 1.3-1.3H17V3h-2.1C12.2 3 11 4.7 11 6.8v1.7H9v2.7h2V21h3.5v-9.8h2.3l.4-2.7h-2.7Z"
+                                    d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z"
+                                />
+                            </svg>
+                        </a>
+                        <a
+                            class="social"
+                            href="https://x.com/DevSagorIslam"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label="X"
+                            data-card="x"
+                        >
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <path
+                                    d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.744l7.727-8.835L1.254 2.25H8.08l4.253 5.622zm-1.161 17.52h1.833L7.084 4.126H5.117z"
                                 />
                             </svg>
                         </a>
@@ -210,12 +236,23 @@
                         <div class="socials-hit" aria-hidden="true"></div>
                     </div>
                     <a
-                        class="resume-link"
+                        class="social resume-link"
                         href="https://drive.google.com/file/d/1brREhxQxVv_n_xpVLEasWeRWy6Vr-Ksp/view?usp=drive_link"
                         target="_blank"
                         rel="noopener noreferrer"
-                        >Resume</a
+                        aria-label="Resume"
                     >
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                stroke-width="1.5"
+                                d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z"
+                            />
+                        </svg>
+                    </a>
                 </div>
             </section>
 
@@ -235,107 +272,115 @@
                     </svg>
                     <h2>Experience</h2>
                 </div>
+                <div class="experience-list">
                 <ul class="jobs">
                     <li>
-                        <p class="period">Jan 2026 - Present, Dhaka</p>
-                        <h3>
-                            Full Stack Developer at
-                            <img src="./assets/bplugins.png" alt="" width="24" height="24" />
-                            bPlugins
-                        </h3>
+                        <div class="job-head">
+                            <p class="period">Jan 2026 - Present, Dhaka</p>
+                            <h3>
+                                <span>Full Stack Developer at</span>
+                                <a class="company-link" href="https://bplugins.com/" target="_blank" rel="noopener noreferrer">
+                                    <img src="./assets/bplugins.png" alt="" width="24" height="24" />
+                                    <span>bPlugins</span>
+                                </a>
+                            </h3>
+                        </div>
                         <ul class="bullets">
-                            <li>Build and maintain WordPress plugins and related product features.</li>
-                            <li>Work across PHP, Laravel, React, and WordPress in a product team.</li>
+                            <li tabindex="0" data-tip="Plugin work for products used across WordPress.org.">Build and maintain WordPress plugins and related product features.</li>
+                            <li tabindex="0" data-tip="Day-to-day work spans backend, frontend, and WordPress plugin delivery.">Work across PHP, Laravel, React, and WordPress in a product team.</li>
                         </ul>
-                        <ul class="chips">
-                            <li><img src="./assets/icons/php.svg" alt="" /> PHP</li>
-                            <li><img src="./assets/icons/laravel.svg" alt="" /> Laravel</li>
-                            <li><img src="./assets/icons/wordpress.svg" alt="" /> WordPress</li>
-                            <li><img src="./assets/icons/react.svg" alt="" /> React</li>
-                            <li><img src="./assets/icons/typescript.svg" alt="" /> TypeScript</li>
-                        </ul>
+                        <div class="chip-stack">
+                            <ul class="chips">
+                                <li><a href="https://www.php.net/" target="_blank" rel="noopener noreferrer"><img src="./assets/icons/php.svg" alt="" /> PHP</a></li>
+                                <li><a href="https://laravel.com/" target="_blank" rel="noopener noreferrer"><img src="./assets/icons/laravel.svg" alt="" /> Laravel</a></li>
+                                <li><a href="https://wordpress.org/" target="_blank" rel="noopener noreferrer"><img src="./assets/icons/wordpress.svg" alt="" /> WordPress</a></li>
+                                <li><a href="https://react.dev/" target="_blank" rel="noopener noreferrer"><img src="./assets/icons/react.svg" alt="" /> React</a></li>
+                                <li class="chip-extra" hidden><a href="https://www.typescriptlang.org/" target="_blank" rel="noopener noreferrer"><img src="./assets/icons/typescript.svg" alt="" /> TypeScript</a></li>
+                                <li class="chip-extra" hidden><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript" target="_blank" rel="noopener noreferrer"><img src="./assets/icons/javascript.svg" alt="" /> JavaScript</a></li>
+                                <li class="chip-extra" hidden><a href="https://www.mysql.com/" target="_blank" rel="noopener noreferrer"><img src="./assets/icons/mysql.svg" alt="" /> MySQL</a></li>
+                                <li class="chip-extra" hidden><a href="https://git-scm.com/" target="_blank" rel="noopener noreferrer"><img src="./assets/icons/git.svg" alt="" /> Git</a></li>
+                                <li class="chip-toggle-item"><button class="see-more chip-toggle" type="button" aria-expanded="false">See more</button></li>
+                            </ul>
+                        </div>
                     </li>
                     <li>
-                        <p class="period">Nov 2024 - Nov 2025, Dhaka</p>
-                        <h3>
-                            Junior Web Developer at
-                            <img src="./assets/themexpert.png" alt="" width="24" height="24" />
-                            ThemeXpert
-                        </h3>
+                        <div class="job-head">
+                            <p class="period">Nov 2024 - Nov 2025, Dhaka</p>
+                            <h3>
+                                <span>Junior Web Developer at</span>
+                                <a class="company-link" href="https://www.themexpert.com/" target="_blank" rel="noopener noreferrer">
+                                    <img src="./assets/themexpert.png" alt="" width="24" height="24" />
+                                    <span>ThemeXpert</span>
+                                </a>
+                            </h3>
+                        </div>
                         <ul class="bullets">
-                            <li>Developed and maintained WordPress plugins and product features.</li>
-                            <li>Worked with PHP, WordPress, and React on shipped products.</li>
+                            <li tabindex="0" data-tip="Plugin and product work for shipped WordPress features.">Developed and maintained WordPress plugins and product features.</li>
+                            <li tabindex="0" data-tip="Frontend and WordPress work shipped with the product team.">Worked with PHP, WordPress, and React on shipped products.</li>
                         </ul>
-                        <ul class="chips">
-                            <li><img src="./assets/icons/php.svg" alt="" /> PHP</li>
-                            <li><img src="./assets/icons/wordpress.svg" alt="" /> WordPress</li>
-                            <li><img src="./assets/icons/react.svg" alt="" /> React</li>
-                            <li><img src="./assets/icons/git.svg" alt="" /> Git</li>
-                        </ul>
-                    </li>
-                    <li>
-                        <p class="period">Jan 2024 - Apr 2024, Dhaka</p>
-                        <h3>
-                            Web Developer at
-                            <img src="./assets/adency.png" alt="" width="24" height="24" />
-                            Adency Limited
-                        </h3>
-                        <ul class="bullets">
-                            <li>Built web features for client and product work.</li>
-                        </ul>
-                        <ul class="chips">
-                            <li><img src="./assets/icons/php.svg" alt="" /> PHP</li>
-                            <li><img src="./assets/icons/laravel.svg" alt="" /> Laravel</li>
-                            <li><img src="./assets/icons/mysql.svg" alt="" /> MySQL</li>
-                        </ul>
-                    </li>
-                    <li>
-                        <p class="period">Sep 2022 - Jun 2023, Dhaka</p>
-                        <h3>Full Stack Web Developer at a Laravel startup</h3>
-                        <ul class="bullets">
-                            <li>Built Laravel applications and REST APIs.</li>
-                        </ul>
-                        <ul class="chips">
-                            <li><img src="./assets/icons/laravel.svg" alt="" /> Laravel</li>
-                            <li><img src="./assets/icons/php.svg" alt="" /> PHP</li>
-                            <li><img src="./assets/icons/mysql.svg" alt="" /> MySQL</li>
-                        </ul>
+                        <div class="chip-stack">
+                            <ul class="chips">
+                                <li><a href="https://www.php.net/" target="_blank" rel="noopener noreferrer"><img src="./assets/icons/php.svg" alt="" /> PHP</a></li>
+                                <li><a href="https://wordpress.org/" target="_blank" rel="noopener noreferrer"><img src="./assets/icons/wordpress.svg" alt="" /> WordPress</a></li>
+                                <li><a href="https://react.dev/" target="_blank" rel="noopener noreferrer"><img src="./assets/icons/react.svg" alt="" /> React</a></li>
+                                <li><a href="https://git-scm.com/" target="_blank" rel="noopener noreferrer"><img src="./assets/icons/git.svg" alt="" /> Git</a></li>
+                                <li class="chip-extra" hidden><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript" target="_blank" rel="noopener noreferrer"><img src="./assets/icons/javascript.svg" alt="" /> JavaScript</a></li>
+                                <li class="chip-extra" hidden><a href="https://www.mysql.com/" target="_blank" rel="noopener noreferrer"><img src="./assets/icons/mysql.svg" alt="" /> MySQL</a></li>
+                                <li class="chip-extra" hidden><a href="https://tailwindcss.com/" target="_blank" rel="noopener noreferrer"><img src="./assets/icons/tailwindcss.svg" alt="" /> Tailwind</a></li>
+                                <li class="chip-toggle-item"><button class="see-more chip-toggle" type="button" aria-expanded="false">See more</button></li>
+                            </ul>
+                        </div>
                     </li>
                 </ul>
-
-                <div id="education" class="education">
-                    <div class="section-title">
-                        <svg viewBox="0 0 24 24" aria-hidden="true">
-                            <path
-                                fill="none"
-                                stroke="currentColor"
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                stroke-width="1.5"
-                                d="m3 9 9-5 9 5-9 5-9-5Zm3 3.2V16c0 .6 2.7 2 6 2s6-1.4 6-2v-3.8"
-                            />
-                        </svg>
-                        <h2>Education</h2>
-                    </div>
+                <div id="experience-more" class="experience-more" hidden>
                     <ul class="jobs">
                         <li>
-                            <p class="period">2015 - 2019, Dhaka</p>
-                            <h3>BBA in Accounting at Stamford University Bangladesh</h3>
+                            <div class="job-head">
+                                <p class="period">Jan 2024 - Apr 2024, Dhaka</p>
+                                <h3>
+                                    <span>Web Developer at</span>
+                                    <a class="company-link" href="https://adency.co/" target="_blank" rel="noopener noreferrer">
+                                        <img src="./assets/adency.png" alt="" width="24" height="24" />
+                                        <span>Adency Limited</span>
+                                    </a>
+                                </h3>
+                            </div>
+                            <ul class="bullets">
+                                <li tabindex="0" data-tip="Client and product web features built during the role.">Built web features for client and product work.</li>
+                            </ul>
+                            <div class="chip-stack">
+                                <ul class="chips">
+                                    <li><a href="https://www.php.net/" target="_blank" rel="noopener noreferrer"><img src="./assets/icons/php.svg" alt="" /> PHP</a></li>
+                                    <li><a href="https://laravel.com/" target="_blank" rel="noopener noreferrer"><img src="./assets/icons/laravel.svg" alt="" /> Laravel</a></li>
+                                    <li><a href="https://www.mysql.com/" target="_blank" rel="noopener noreferrer"><img src="./assets/icons/mysql.svg" alt="" /> MySQL</a></li>
+                                    <li><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript" target="_blank" rel="noopener noreferrer"><img src="./assets/icons/javascript.svg" alt="" /> JavaScript</a></li>
+                                    <li class="chip-extra" hidden><a href="https://git-scm.com/" target="_blank" rel="noopener noreferrer"><img src="./assets/icons/git.svg" alt="" /> Git</a></li>
+                                    <li class="chip-toggle-item"><button class="see-more chip-toggle" type="button" aria-expanded="false">See more</button></li>
+                                </ul>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="job-head">
+                                <p class="period">Sep 2022 - Jun 2023, Dhaka</p>
+                                <h3>Full Stack Web Developer at a Laravel startup</h3>
+                            </div>
+                            <ul class="bullets">
+                                <li tabindex="0" data-tip="Application and API work on Laravel projects.">Built Laravel applications and REST APIs.</li>
+                            </ul>
+                            <div class="chip-stack">
+                                <ul class="chips">
+                                    <li><a href="https://laravel.com/" target="_blank" rel="noopener noreferrer"><img src="./assets/icons/laravel.svg" alt="" /> Laravel</a></li>
+                                    <li><a href="https://www.php.net/" target="_blank" rel="noopener noreferrer"><img src="./assets/icons/php.svg" alt="" /> PHP</a></li>
+                                    <li><a href="https://www.mysql.com/" target="_blank" rel="noopener noreferrer"><img src="./assets/icons/mysql.svg" alt="" /> MySQL</a></li>
+                                    <li><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript" target="_blank" rel="noopener noreferrer"><img src="./assets/icons/javascript.svg" alt="" /> JavaScript</a></li>
+                                    <li class="chip-extra" hidden><a href="https://git-scm.com/" target="_blank" rel="noopener noreferrer"><img src="./assets/icons/git.svg" alt="" /> Git</a></li>
+                                    <li class="chip-toggle-item"><button class="see-more chip-toggle" type="button" aria-expanded="false">See more</button></li>
+                                </ul>
+                            </div>
                         </li>
                     </ul>
-                    <div id="education-more" class="education-more" hidden>
-                        <ul class="jobs">
-                            <li>
-                                <p class="period">2012 - 2014, Rajbari</p>
-                                <h3>HSC, Business Studies at Rajbari Govt. College</h3>
-                            </li>
-                            <li>
-                                <p class="period">2001 - 2011, Rajbari</p>
-                                <h3>SSC, Business Studies at Baharpur High School</h3>
-                            </li>
-                        </ul>
-                    </div>
-                    <button id="education-toggle" class="see-more" type="button" aria-expanded="false">See more</button>
+                </div>
+                <button id="experience-toggle" class="see-more" type="button" aria-expanded="false">See more</button>
                 </div>
             </section>
 
@@ -356,106 +401,355 @@
                     <h2>Projects</h2>
                 </div>
                 <ul class="project-grid">
-                    <li>
-                        <a
-                            class="project-card"
-                            href="https://github.com/SagorIslamOfficial/crm"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                        >
-                            <div class="project-meta">
-                                <svg viewBox="0 0 24 24" aria-hidden="true">
-                                    <path
-                                        fill="currentColor"
-                                        fill-rule="evenodd"
-                                        d="M10.788 3.21c.448-1.077 1.976-1.077 2.424 0l2.082 5.006l5.404.434c1.164.093 1.636 1.545.749 2.305l-4.117 3.527l1.257 5.273c.271 1.136-.964 2.033-1.96 1.425L12 18.354L7.373 21.18c-.996.608-2.231-.29-1.96-1.425l1.257-5.273l-4.117-3.527c-.887-.76-.415-2.212.749-2.305l5.404-.434z"
-                                        clip-rule="evenodd"
-                                    />
-                                </svg>
-                                <span>0</span>
+                    <li class="project-item" style="--i: 0">
+                        <article class="project-card">
+                            <div class="project-media">
+                                <img class="project-image is-active" src="/assets/images/1.jpg" alt="Expense Note preview 1" />
+                                <img class="project-image" src="/assets/images/2.jpg" alt="Expense Note preview 2" />
+                                <img class="project-image" src="/assets/images/3.jpg" alt="Expense Note preview 3" />
+                                <img class="project-image" src="/assets/images/4.jpg" alt="Expense Note preview 4" />
                             </div>
-                            <div class="project-art">
-                                <img src="./assets/crm.svg" alt="" width="128" height="128" />
-                                <img src="./assets/crm.svg" alt="" width="128" height="128" aria-hidden="true" />
+                            <div class="project-body">
+                                <div class="project-head">
+                                    <h3>Expense Note</h3>
+                                    <div class="project-dots" role="tablist" aria-label="Expense Note previews">
+                                        <button type="button" class="is-active" aria-label="Show preview 1"></button>
+                                        <button type="button" aria-label="Show preview 2"></button>
+                                        <button type="button" aria-label="Show preview 3"></button>
+                                        <button type="button" aria-label="Show preview 4"></button>
+                                    </div>
+                                </div>
+                                <p>Family expense tracking with budgets, receipts, roles, and spending analytics.</p>
+                                <ul class="project-stack">
+                                    <li>React</li>
+                                    <li>TypeScript</li>
+                                    <li>Tailwind</li>
+                                    <li>Supabase</li>
+                                </ul>
                             </div>
-                            <div>
-                                <h3>CRM</h3>
-                                <p>Order management with Laravel, Inertia, and React.</p>
-                            </div>
-                        </a>
-                    </li>
-                    <li>
-                        <a
-                            class="project-card"
-                            href="https://github.com/SagorIslamOfficial/github-line-scope-chrome-extension"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                        >
-                            <div class="project-meta">
-                                <svg viewBox="0 0 24 24" aria-hidden="true">
-                                    <path
-                                        fill="currentColor"
-                                        fill-rule="evenodd"
-                                        d="M10.788 3.21c.448-1.077 1.976-1.077 2.424 0l2.082 5.006l5.404.434c1.164.093 1.636 1.545.749 2.305l-4.117 3.527l1.257 5.273c.271 1.136-.964 2.033-1.96 1.425L12 18.354L7.373 21.18c-.996.608-2.231-.29-1.96-1.425l1.257-5.273l-4.117-3.527c-.887-.76-.415-2.212.749-2.305l5.404-.434z"
-                                        clip-rule="evenodd"
-                                    />
-                                </svg>
-                                <span>0</span>
-                            </div>
-                            <div class="project-art">
-                                <img src="./assets/line-scope.svg" alt="" width="128" height="128" />
-                                <img src="./assets/line-scope.svg" alt="" width="128" height="128" aria-hidden="true" />
-                            </div>
-                            <div>
-                                <h3>GitHub Line Scope</h3>
-                                <p>Chrome extension for GitHub repository code metrics.</p>
-                            </div>
-                        </a>
-                    </li>
-                    <li>
-                        <a
-                            class="project-card"
-                            href="https://github.com/SagorIslamOfficial/expenses-management"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                        >
-                            <div class="project-meta">
-                                <svg viewBox="0 0 24 24" aria-hidden="true">
-                                    <path
-                                        fill="currentColor"
-                                        fill-rule="evenodd"
-                                        d="M10.788 3.21c.448-1.077 1.976-1.077 2.424 0l2.082 5.006l5.404.434c1.164.093 1.636 1.545.749 2.305l-4.117 3.527l1.257 5.273c.271 1.136-.964 2.033-1.96 1.425L12 18.354L7.373 21.18c-.996.608-2.231-.29-1.96-1.425l1.257-5.273l-4.117-3.527c-.887-.76-.415-2.212.749-2.305l5.404-.434z"
-                                        clip-rule="evenodd"
-                                    />
-                                </svg>
-                                <span>0</span>
-                            </div>
-                            <div class="project-art">
-                                <img src="./assets/expense.svg" alt="" width="128" height="128" />
-                                <img src="./assets/expense.svg" alt="" width="128" height="128" aria-hidden="true" />
-                            </div>
-                            <div>
-                                <h3>Expense Note</h3>
-                                <p>Family expense tracking, budgets, and analytics.</p>
-                            </div>
-                        </a>
-                    </li>
-                    <li>
-                        <a class="project-more" href="https://github.com/SagorIslamOfficial" target="_blank" rel="noopener noreferrer">
-                            <span>
-                                See it all on
-                                <span>
+                            <div class="project-actions">
+                                <a href="https://github.com/SagorIslamOfficial/expenses-management" target="_blank" rel="noopener noreferrer">
+                                    Code
                                     <svg viewBox="0 0 256 250" aria-hidden="true">
-                                        <path
-                                            d="M128.001 0C57.317 0 0 57.307 0 128.001c0 56.554 36.676 104.535 87.535 121.46c6.397 1.185 8.746-2.777 8.746-6.158c0-3.052-.12-13.135-.174-23.83c-35.61 7.742-43.124-15.103-43.124-15.103c-5.823-14.795-14.213-18.73-14.213-18.73c-11.613-7.944.876-7.78.876-7.78c12.853.902 19.621 13.19 19.621 13.19c11.417 19.568 29.945 13.911 37.249 10.64c1.149-8.272 4.466-13.92 8.127-17.116c-28.431-3.236-58.318-14.212-58.318-63.258c0-13.975 5-25.394 13.188-34.358c-1.329-3.224-5.71-16.242 1.24-33.874c0 0 10.749-3.44 35.21 13.121c10.21-2.836 21.16-4.258 32.038-4.307c10.878.049 21.837 1.47 32.066 4.307c24.431-16.56 35.165-13.12 35.165-13.12c6.967 17.63 2.584 30.65 1.255 33.873c8.207 8.964 13.173 20.383 13.173 34.358c0 49.163-29.944 59.988-58.447 63.157c4.591 3.972 8.682 11.762 8.682 23.704c0 17.126-.148 30.91-.148 35.126c0 3.407 2.304 7.398 8.792 6.14C219.37 232.5 256 184.537 256 128.002C256 57.307 198.691 0 128.001 0"
-                                        />
+                                        <path d="M128.001 0C57.317 0 0 57.307 0 128.001c0 56.554 36.676 104.535 87.535 121.46c6.397 1.185 8.746-2.777 8.746-6.158c0-3.052-.12-13.135-.174-23.83c-35.61 7.742-43.124-15.103-43.124-15.103c-5.823-14.795-14.213-18.73-14.213-18.73c-11.613-7.944.876-7.78.876-7.78c12.853.902 19.621 13.19 19.621 13.19c11.417 19.568 29.945 13.911 37.249 10.64c1.149-8.272 4.466-13.92 8.127-17.116c-28.431-3.236-58.318-14.212-58.318-63.258c0-13.975 5-25.394 13.188-34.358c-1.329-3.224-5.71-16.242 1.24-33.874c0 0 10.749-3.44 35.21 13.121c10.21-2.836 21.16-4.258 32.038-4.307c10.878.049 21.837 1.47 32.066 4.307c24.431-16.56 35.165-13.12 35.165-13.12c6.967 17.63 2.584 30.65 1.255 33.873c8.207 8.964 13.173 20.383 13.173 34.358c0 49.163-29.944 59.988-58.447 63.157c4.591 3.972 8.682 11.762 8.682 23.704c0 17.126-.148 30.91-.148 35.126c0 3.407 2.304 7.398 8.792 6.14C219.37 232.5 256 184.537 256 128.002C256 57.307 198.691 0 128.001 0" />
                                     </svg>
-                                    GitHub
+                                </a>
+                                <span class="project-demo">
+                                    Live Demo
+                                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                                        <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 6H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" />
+                                        <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M11 13 20 4" />
+                                        <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 4h5v5" />
+                                    </svg>
                                 </span>
-                            </span>
-                        </a>
+                            </div>
+                        </article>
+                    </li>
+                    <li class="project-item" style="--i: 1">
+                        <article class="project-card">
+                            <div class="project-media">
+                                <img class="project-image is-active" src="/assets/images/2.jpg" alt="CRM preview 1" />
+                                <img class="project-image" src="/assets/images/3.jpg" alt="CRM preview 2" />
+                                <img class="project-image" src="/assets/images/4.jpg" alt="CRM preview 3" />
+                                <img class="project-image" src="/assets/images/1.jpg" alt="CRM preview 4" />
+                            </div>
+                            <div class="project-body">
+                                <div class="project-head">
+                                    <h3>CRM</h3>
+                                    <div class="project-dots" role="tablist" aria-label="CRM previews">
+                                        <button type="button" class="is-active" aria-label="Show preview 1"></button>
+                                        <button type="button" aria-label="Show preview 2"></button>
+                                        <button type="button" aria-label="Show preview 3"></button>
+                                        <button type="button" aria-label="Show preview 4"></button>
+                                    </div>
+                                </div>
+                                <p>Order management for customers, products, shops, and payments.</p>
+                                <ul class="project-stack">
+                                    <li>Laravel</li>
+                                    <li>Inertia</li>
+                                    <li>React</li>
+                                    <li>MySQL</li>
+                                </ul>
+                            </div>
+                            <div class="project-actions">
+                                <a href="https://github.com/SagorIslamOfficial/crm" target="_blank" rel="noopener noreferrer">
+                                    Code
+                                    <svg viewBox="0 0 256 250" aria-hidden="true">
+                                        <path d="M128.001 0C57.317 0 0 57.307 0 128.001c0 56.554 36.676 104.535 87.535 121.46c6.397 1.185 8.746-2.777 8.746-6.158c0-3.052-.12-13.135-.174-23.83c-35.61 7.742-43.124-15.103-43.124-15.103c-5.823-14.795-14.213-18.73-14.213-18.73c-11.613-7.944.876-7.78.876-7.78c12.853.902 19.621 13.19 19.621 13.19c11.417 19.568 29.945 13.911 37.249 10.64c1.149-8.272 4.466-13.92 8.127-17.116c-28.431-3.236-58.318-14.212-58.318-63.258c0-13.975 5-25.394 13.188-34.358c-1.329-3.224-5.71-16.242 1.24-33.874c0 0 10.749-3.44 35.21 13.121c10.21-2.836 21.16-4.258 32.038-4.307c10.878.049 21.837 1.47 32.066 4.307c24.431-16.56 35.165-13.12 35.165-13.12c6.967 17.63 2.584 30.65 1.255 33.873c8.207 8.964 13.173 20.383 13.173 34.358c0 49.163-29.944 59.988-58.447 63.157c4.591 3.972 8.682 11.762 8.682 23.704c0 17.126-.148 30.91-.148 35.126c0 3.407 2.304 7.398 8.792 6.14C219.37 232.5 256 184.537 256 128.002C256 57.307 198.691 0 128.001 0" />
+                                    </svg>
+                                </a>
+                                <span class="project-demo">
+                                    Live Demo
+                                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                                        <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 6H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" />
+                                        <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M11 13 20 4" />
+                                        <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 4h5v5" />
+                                    </svg>
+                                </span>
+                            </div>
+                        </article>
+                    </li>
+                    <li class="project-item" style="--i: 2">
+                        <article class="project-card">
+                            <div class="project-media">
+                                <img class="project-image is-active" src="/assets/images/3.jpg" alt="GitHub Line Scope preview 1" />
+                                <img class="project-image" src="/assets/images/4.jpg" alt="GitHub Line Scope preview 2" />
+                                <img class="project-image" src="/assets/images/1.jpg" alt="GitHub Line Scope preview 3" />
+                                <img class="project-image" src="/assets/images/2.jpg" alt="GitHub Line Scope preview 4" />
+                            </div>
+                            <div class="project-body">
+                                <div class="project-head">
+                                    <h3>GitHub Line Scope</h3>
+                                    <div class="project-dots" role="tablist" aria-label="GitHub Line Scope previews">
+                                        <button type="button" class="is-active" aria-label="Show preview 1"></button>
+                                        <button type="button" aria-label="Show preview 2"></button>
+                                        <button type="button" aria-label="Show preview 3"></button>
+                                        <button type="button" aria-label="Show preview 4"></button>
+                                    </div>
+                                </div>
+                                <p>Repository line counts, language breakdown, history, and comparison.</p>
+                                <ul class="project-stack">
+                                    <li>JavaScript</li>
+                                    <li>Chrome</li>
+                                    <li>GitHub API</li>
+                                </ul>
+                            </div>
+                            <div class="project-actions">
+                                <a href="https://github.com/SagorIslamOfficial/github-line-scope-chrome-extension" target="_blank" rel="noopener noreferrer">
+                                    Code
+                                    <svg viewBox="0 0 256 250" aria-hidden="true">
+                                        <path d="M128.001 0C57.317 0 0 57.307 0 128.001c0 56.554 36.676 104.535 87.535 121.46c6.397 1.185 8.746-2.777 8.746-6.158c0-3.052-.12-13.135-.174-23.83c-35.61 7.742-43.124-15.103-43.124-15.103c-5.823-14.795-14.213-18.73-14.213-18.73c-11.613-7.944.876-7.78.876-7.78c12.853.902 19.621 13.19 19.621 13.19c11.417 19.568 29.945 13.911 37.249 10.64c1.149-8.272 4.466-13.92 8.127-17.116c-28.431-3.236-58.318-14.212-58.318-63.258c0-13.975 5-25.394 13.188-34.358c-1.329-3.224-5.71-16.242 1.24-33.874c0 0 10.749-3.44 35.21 13.121c10.21-2.836 21.16-4.258 32.038-4.307c10.878.049 21.837 1.47 32.066 4.307c24.431-16.56 35.165-13.12 35.165-13.12c6.967 17.63 2.584 30.65 1.255 33.873c8.207 8.964 13.173 20.383 13.173 34.358c0 49.163-29.944 59.988-58.447 63.157c4.591 3.972 8.682 11.762 8.682 23.704c0 17.126-.148 30.91-.148 35.126c0 3.407 2.304 7.398 8.792 6.14C219.37 232.5 256 184.537 256 128.002C256 57.307 198.691 0 128.001 0" />
+                                    </svg>
+                                </a>
+                                <span class="project-demo">
+                                    Live Demo
+                                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                                        <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 6H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" />
+                                        <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M11 13 20 4" />
+                                        <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 4h5v5" />
+                                    </svg>
+                                </span>
+                            </div>
+                        </article>
+                    </li>
+                    <li class="project-item is-extra" style="--i: 0" hidden>
+                        <article class="project-card">
+                            <div class="project-media">
+                                <img class="project-image is-active" src="/assets/images/4.jpg" alt="SnapShot X preview 1" />
+                                <img class="project-image" src="/assets/images/1.jpg" alt="SnapShot X preview 2" />
+                                <img class="project-image" src="/assets/images/2.jpg" alt="SnapShot X preview 3" />
+                                <img class="project-image" src="/assets/images/3.jpg" alt="SnapShot X preview 4" />
+                            </div>
+                            <div class="project-body">
+                                <div class="project-head">
+                                    <h3>SnapShot X</h3>
+                                    <div class="project-dots" role="tablist" aria-label="SnapShot X previews">
+                                        <button type="button" class="is-active" aria-label="Show preview 1"></button>
+                                        <button type="button" aria-label="Show preview 2"></button>
+                                        <button type="button" aria-label="Show preview 3"></button>
+                                        <button type="button" aria-label="Show preview 4"></button>
+                                    </div>
+                                </div>
+                                <p>Capture, annotate, and export screenshots from the browser.</p>
+                                <ul class="project-stack">
+                                    <li>TypeScript</li>
+                                    <li>Canvas</li>
+                                    <li>Chrome</li>
+                                </ul>
+                            </div>
+                            <div class="project-actions">
+                                <a href="https://github.com/SagorIslamOfficial/snap-shot-x" target="_blank" rel="noopener noreferrer">
+                                    Code
+                                    <svg viewBox="0 0 256 250" aria-hidden="true">
+                                        <path d="M128.001 0C57.317 0 0 57.307 0 128.001c0 56.554 36.676 104.535 87.535 121.46c6.397 1.185 8.746-2.777 8.746-6.158c0-3.052-.12-13.135-.174-23.83c-35.61 7.742-43.124-15.103-43.124-15.103c-5.823-14.795-14.213-18.73-14.213-18.73c-11.613-7.944.876-7.78.876-7.78c12.853.902 19.621 13.19 19.621 13.19c11.417 19.568 29.945 13.911 37.249 10.64c1.149-8.272 4.466-13.92 8.127-17.116c-28.431-3.236-58.318-14.212-58.318-63.258c0-13.975 5-25.394 13.188-34.358c-1.329-3.224-5.71-16.242 1.24-33.874c0 0 10.749-3.44 35.21 13.121c10.21-2.836 21.16-4.258 32.038-4.307c10.878.049 21.837 1.47 32.066 4.307c24.431-16.56 35.165-13.12 35.165-13.12c6.967 17.63 2.584 30.65 1.255 33.873c8.207 8.964 13.173 20.383 13.173 34.358c0 49.163-29.944 59.988-58.447 63.157c4.591 3.972 8.682 11.762 8.682 23.704c0 17.126-.148 30.91-.148 35.126c0 3.407 2.304 7.398 8.792 6.14C219.37 232.5 256 184.537 256 128.002C256 57.307 198.691 0 128.001 0" />
+                                    </svg>
+                                </a>
+                                <span class="project-demo">
+                                    Live Demo
+                                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                                        <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 6H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" />
+                                        <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M11 13 20 4" />
+                                        <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 4h5v5" />
+                                    </svg>
+                                </span>
+                            </div>
+                        </article>
+                    </li>
+                    <li class="project-item is-extra" style="--i: 1" hidden>
+                        <article class="project-card">
+                            <div class="project-media">
+                                <img class="project-image is-active" src="/assets/images/1.jpg" alt="Tab Suspender preview 1" />
+                                <img class="project-image" src="/assets/images/2.jpg" alt="Tab Suspender preview 2" />
+                                <img class="project-image" src="/assets/images/3.jpg" alt="Tab Suspender preview 3" />
+                                <img class="project-image" src="/assets/images/4.jpg" alt="Tab Suspender preview 4" />
+                            </div>
+                            <div class="project-body">
+                                <div class="project-head">
+                                    <h3>Tab Suspender</h3>
+                                    <div class="project-dots" role="tablist" aria-label="Tab Suspender previews">
+                                        <button type="button" class="is-active" aria-label="Show preview 1"></button>
+                                        <button type="button" aria-label="Show preview 2"></button>
+                                        <button type="button" aria-label="Show preview 3"></button>
+                                        <button type="button" aria-label="Show preview 4"></button>
+                                    </div>
+                                </div>
+                                <p>Chrome extension that suspends inactive tabs to save memory and battery.</p>
+                                <ul class="project-stack">
+                                    <li>JavaScript</li>
+                                    <li>Chrome</li>
+                                </ul>
+                            </div>
+                            <div class="project-actions">
+                                <a href="https://github.com/SagorIslamOfficial/tab-suspender" target="_blank" rel="noopener noreferrer">
+                                    Code
+                                    <svg viewBox="0 0 256 250" aria-hidden="true">
+                                        <path d="M128.001 0C57.317 0 0 57.307 0 128.001c0 56.554 36.676 104.535 87.535 121.46c6.397 1.185 8.746-2.777 8.746-6.158c0-3.052-.12-13.135-.174-23.83c-35.61 7.742-43.124-15.103-43.124-15.103c-5.823-14.795-14.213-18.73-14.213-18.73c-11.613-7.944.876-7.78.876-7.78c12.853.902 19.621 13.19 19.621 13.19c11.417 19.568 29.945 13.911 37.249 10.64c1.149-8.272 4.466-13.92 8.127-17.116c-28.431-3.236-58.318-14.212-58.318-63.258c0-13.975 5-25.394 13.188-34.358c-1.329-3.224-5.71-16.242 1.24-33.874c0 0 10.749-3.44 35.21 13.121c10.21-2.836 21.16-4.258 32.038-4.307c10.878.049 21.837 1.47 32.066 4.307c24.431-16.56 35.165-13.12 35.165-13.12c6.967 17.63 2.584 30.65 1.255 33.873c8.207 8.964 13.173 20.383 13.173 34.358c0 49.163-29.944 59.988-58.447 63.157c4.591 3.972 8.682 11.762 8.682 23.704c0 17.126-.148 30.91-.148 35.126c0 3.407 2.304 7.398 8.792 6.14C219.37 232.5 256 184.537 256 128.002C256 57.307 198.691 0 128.001 0" />
+                                    </svg>
+                                </a>
+                                <span class="project-demo">
+                                    Live Demo
+                                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                                        <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 6H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" />
+                                        <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M11 13 20 4" />
+                                        <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 4h5v5" />
+                                    </svg>
+                                </span>
+                            </div>
+                        </article>
+                    </li>
+                    <li class="project-item is-extra" style="--i: 2" hidden>
+                        <article class="project-card">
+                            <div class="project-media">
+                                <img class="project-image is-active" src="/assets/images/2.jpg" alt="Task Manager preview 1" />
+                                <img class="project-image" src="/assets/images/3.jpg" alt="Task Manager preview 2" />
+                                <img class="project-image" src="/assets/images/4.jpg" alt="Task Manager preview 3" />
+                                <img class="project-image" src="/assets/images/1.jpg" alt="Task Manager preview 4" />
+                            </div>
+                            <div class="project-body">
+                                <div class="project-head">
+                                    <h3>Task Manager</h3>
+                                    <div class="project-dots" role="tablist" aria-label="Task Manager previews">
+                                        <button type="button" class="is-active" aria-label="Show preview 1"></button>
+                                        <button type="button" aria-label="Show preview 2"></button>
+                                        <button type="button" aria-label="Show preview 3"></button>
+                                        <button type="button" aria-label="Show preview 4"></button>
+                                    </div>
+                                </div>
+                                <p>Vue task app with login, priorities, due dates, and a Laravel API.</p>
+                                <ul class="project-stack">
+                                    <li>Vue</li>
+                                    <li>TypeScript</li>
+                                    <li>Laravel</li>
+                                    <li>Tailwind</li>
+                                </ul>
+                            </div>
+                            <div class="project-actions">
+                                <a href="https://github.com/SagorIslamOfficial/task-frontend-spa" target="_blank" rel="noopener noreferrer">
+                                    Code
+                                    <svg viewBox="0 0 256 250" aria-hidden="true">
+                                        <path d="M128.001 0C57.317 0 0 57.307 0 128.001c0 56.554 36.676 104.535 87.535 121.46c6.397 1.185 8.746-2.777 8.746-6.158c0-3.052-.12-13.135-.174-23.83c-35.61 7.742-43.124-15.103-43.124-15.103c-5.823-14.795-14.213-18.73-14.213-18.73c-11.613-7.944.876-7.78.876-7.78c12.853.902 19.621 13.19 19.621 13.19c11.417 19.568 29.945 13.911 37.249 10.64c1.149-8.272 4.466-13.92 8.127-17.116c-28.431-3.236-58.318-14.212-58.318-63.258c0-13.975 5-25.394 13.188-34.358c-1.329-3.224-5.71-16.242 1.24-33.874c0 0 10.749-3.44 35.21 13.121c10.21-2.836 21.16-4.258 32.038-4.307c10.878.049 21.837 1.47 32.066 4.307c24.431-16.56 35.165-13.12 35.165-13.12c6.967 17.63 2.584 30.65 1.255 33.873c8.207 8.964 13.173 20.383 13.173 34.358c0 49.163-29.944 59.988-58.447 63.157c4.591 3.972 8.682 11.762 8.682 23.704c0 17.126-.148 30.91-.148 35.126c0 3.407 2.304 7.398 8.792 6.14C219.37 232.5 256 184.537 256 128.002C256 57.307 198.691 0 128.001 0" />
+                                    </svg>
+                                </a>
+                                <span class="project-demo">
+                                    Live Demo
+                                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                                        <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 6H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" />
+                                        <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M11 13 20 4" />
+                                        <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 4h5v5" />
+                                    </svg>
+                                </span>
+                            </div>
+                        </article>
+                    </li>
+                    <li class="project-item is-extra" style="--i: 3" hidden>
+                        <article class="project-card">
+                            <div class="project-media">
+                                <img class="project-image is-active" src="/assets/images/3.jpg" alt="Prayer Times preview 1" />
+                                <img class="project-image" src="/assets/images/4.jpg" alt="Prayer Times preview 2" />
+                                <img class="project-image" src="/assets/images/1.jpg" alt="Prayer Times preview 3" />
+                                <img class="project-image" src="/assets/images/2.jpg" alt="Prayer Times preview 4" />
+                            </div>
+                            <div class="project-body">
+                                <div class="project-head">
+                                    <h3>Prayer Times</h3>
+                                    <div class="project-dots" role="tablist" aria-label="Prayer Times previews">
+                                        <button type="button" class="is-active" aria-label="Show preview 1"></button>
+                                        <button type="button" aria-label="Show preview 2"></button>
+                                        <button type="button" aria-label="Show preview 3"></button>
+                                        <button type="button" aria-label="Show preview 4"></button>
+                                    </div>
+                                </div>
+                                <p>Prayer times page that detects location, date, and the next reminder.</p>
+                                <ul class="project-stack">
+                                    <li>JavaScript</li>
+                                    <li>HTML</li>
+                                    <li>CSS</li>
+                                </ul>
+                            </div>
+                            <div class="project-actions">
+                                <a href="https://github.com/SagorIslamOfficial/prayer-times" target="_blank" rel="noopener noreferrer">
+                                    Code
+                                    <svg viewBox="0 0 256 250" aria-hidden="true">
+                                        <path d="M128.001 0C57.317 0 0 57.307 0 128.001c0 56.554 36.676 104.535 87.535 121.46c6.397 1.185 8.746-2.777 8.746-6.158c0-3.052-.12-13.135-.174-23.83c-35.61 7.742-43.124-15.103-43.124-15.103c-5.823-14.795-14.213-18.73-14.213-18.73c-11.613-7.944.876-7.78.876-7.78c12.853.902 19.621 13.19 19.621 13.19c11.417 19.568 29.945 13.911 37.249 10.64c1.149-8.272 4.466-13.92 8.127-17.116c-28.431-3.236-58.318-14.212-58.318-63.258c0-13.975 5-25.394 13.188-34.358c-1.329-3.224-5.71-16.242 1.24-33.874c0 0 10.749-3.44 35.21 13.121c10.21-2.836 21.16-4.258 32.038-4.307c10.878.049 21.837 1.47 32.066 4.307c24.431-16.56 35.165-13.12 35.165-13.12c6.967 17.63 2.584 30.65 1.255 33.873c8.207 8.964 13.173 20.383 13.173 34.358c0 49.163-29.944 59.988-58.447 63.157c4.591 3.972 8.682 11.762 8.682 23.704c0 17.126-.148 30.91-.148 35.126c0 3.407 2.304 7.398 8.792 6.14C219.37 232.5 256 184.537 256 128.002C256 57.307 198.691 0 128.001 0" />
+                                    </svg>
+                                </a>
+                                <a class="project-demo" href="https://sagorislamofficial.github.io/prayer-times/" target="_blank" rel="noopener noreferrer">
+                                    Live Demo
+                                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                                        <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 6H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" />
+                                        <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M11 13 20 4" />
+                                        <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 4h5v5" />
+                                    </svg>
+                                </a>
+                            </div>
+                        </article>
+                    </li>
+                    <li class="project-item is-extra" style="--i: 4" hidden>
+                        <article class="project-card">
+                            <div class="project-media">
+                                <img class="project-image is-active" src="/assets/images/4.jpg" alt="Portfolio preview 1" />
+                                <img class="project-image" src="/assets/images/1.jpg" alt="Portfolio preview 2" />
+                                <img class="project-image" src="/assets/images/2.jpg" alt="Portfolio preview 3" />
+                                <img class="project-image" src="/assets/images/3.jpg" alt="Portfolio preview 4" />
+                            </div>
+                            <div class="project-body">
+                                <div class="project-head">
+                                    <h3>Portfolio</h3>
+                                    <div class="project-dots" role="tablist" aria-label="Portfolio previews">
+                                        <button type="button" class="is-active" aria-label="Show preview 1"></button>
+                                        <button type="button" aria-label="Show preview 2"></button>
+                                        <button type="button" aria-label="Show preview 3"></button>
+                                        <button type="button" aria-label="Show preview 4"></button>
+                                    </div>
+                                </div>
+                                <p>Personal portfolio website with projects, experience, and contact.</p>
+                                <ul class="project-stack">
+                                    <li>React</li>
+                                    <li>TypeScript</li>
+                                    <li>Vite</li>
+                                    <li>Tailwind</li>
+                                </ul>
+                            </div>
+                            <div class="project-actions">
+                                <a href="https://github.com/SagorIslamOfficial/personal" target="_blank" rel="noopener noreferrer">
+                                    Code
+                                    <svg viewBox="0 0 256 250" aria-hidden="true">
+                                        <path d="M128.001 0C57.317 0 0 57.307 0 128.001c0 56.554 36.676 104.535 87.535 121.46c6.397 1.185 8.746-2.777 8.746-6.158c0-3.052-.12-13.135-.174-23.83c-35.61 7.742-43.124-15.103-43.124-15.103c-5.823-14.795-14.213-18.73-14.213-18.73c-11.613-7.944.876-7.78.876-7.78c12.853.902 19.621 13.19 19.621 13.19c11.417 19.568 29.945 13.911 37.249 10.64c1.149-8.272 4.466-13.92 8.127-17.116c-28.431-3.236-58.318-14.212-58.318-63.258c0-13.975 5-25.394 13.188-34.358c-1.329-3.224-5.71-16.242 1.24-33.874c0 0 10.749-3.44 35.21 13.121c10.21-2.836 21.16-4.258 32.038-4.307c10.878.049 21.837 1.47 32.066 4.307c24.431-16.56 35.165-13.12 35.165-13.12c6.967 17.63 2.584 30.65 1.255 33.873c8.207 8.964 13.173 20.383 13.173 34.358c0 49.163-29.944 59.988-58.447 63.157c4.591 3.972 8.682 11.762 8.682 23.704c0 17.126-.148 30.91-.148 35.126c0 3.407 2.304 7.398 8.792 6.14C219.37 232.5 256 184.537 256 128.002C256 57.307 198.691 0 128.001 0" />
+                                    </svg>
+                                </a>
+                                <a class="project-demo" href="https://sagorislam.dev" target="_blank" rel="noopener noreferrer">
+                                    Live Demo
+                                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                                        <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 6H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" />
+                                        <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M11 13 20 4" />
+                                        <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 4h5v5" />
+                                    </svg>
+                                </a>
+                            </div>
+                        </article>
                     </li>
                 </ul>
+                <button id="projects-toggle" class="see-more" type="button" aria-expanded="false">See more</button>
             </section>
 
             <hr class="wave" aria-hidden="true" />
@@ -475,18 +769,18 @@
                     <h2>Stack</h2>
                 </div>
                 <ul class="stack-grid">
-                    <li><img src="./assets/icons/laravel.svg" alt="" /><span>Laravel</span></li>
-                    <li><img src="./assets/icons/php.svg" alt="" /><span>PHP</span></li>
-                    <li><img src="./assets/icons/wordpress.svg" alt="" /><span>WordPress</span></li>
-                    <li><img src="./assets/icons/react.svg" alt="" /><span>React</span></li>
-                    <li><img src="./assets/icons/typescript.svg" alt="" /><span>TypeScript</span></li>
-                    <li><img src="./assets/icons/javascript.svg" alt="" /><span>JavaScript</span></li>
-                    <li><img src="./assets/icons/mysql.svg" alt="" /><span>MySQL</span></li>
-                    <li><img src="./assets/icons/tailwindcss.svg" alt="" /><span>Tailwind</span></li>
-                    <li><img src="./assets/icons/inertia.svg" alt="" /><span>Inertia</span></li>
-                    <li><img src="./assets/icons/vite.svg" alt="" /><span>Vite</span></li>
-                    <li><img src="./assets/icons/git.svg" alt="" /><span>Git</span></li>
-                    <li><img src="./assets/icons/figma.svg" alt="" /><span>Figma</span></li>
+                    <li><a href="https://laravel.com/" target="_blank" rel="noopener noreferrer"><img src="./assets/icons/laravel.svg" alt="" /><span>Laravel</span></a></li>
+                    <li><a href="https://www.php.net/" target="_blank" rel="noopener noreferrer"><img src="./assets/icons/php.svg" alt="" /><span>PHP</span></a></li>
+                    <li><a href="https://wordpress.org/" target="_blank" rel="noopener noreferrer"><img src="./assets/icons/wordpress.svg" alt="" /><span>WordPress</span></a></li>
+                    <li><a href="https://react.dev/" target="_blank" rel="noopener noreferrer"><img src="./assets/icons/react.svg" alt="" /><span>React</span></a></li>
+                    <li><a href="https://www.typescriptlang.org/" target="_blank" rel="noopener noreferrer"><img src="./assets/icons/typescript.svg" alt="" /><span>TypeScript</span></a></li>
+                    <li><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript" target="_blank" rel="noopener noreferrer"><img src="./assets/icons/javascript.svg" alt="" /><span>JavaScript</span></a></li>
+                    <li><a href="https://www.mysql.com/" target="_blank" rel="noopener noreferrer"><img src="./assets/icons/mysql.svg" alt="" /><span>MySQL</span></a></li>
+                    <li><a href="https://tailwindcss.com/" target="_blank" rel="noopener noreferrer"><img src="./assets/icons/tailwindcss.svg" alt="" /><span>Tailwind</span></a></li>
+                    <li><a href="https://inertiajs.com/" target="_blank" rel="noopener noreferrer"><img src="./assets/icons/inertia.svg" alt="" /><span>Inertia</span></a></li>
+                    <li><a href="https://vite.dev/" target="_blank" rel="noopener noreferrer"><img src="./assets/icons/vite.svg" alt="" /><span>Vite</span></a></li>
+                    <li><a href="https://git-scm.com/" target="_blank" rel="noopener noreferrer"><img src="./assets/icons/git.svg" alt="" /><span>Git</span></a></li>
+                    <li><a href="https://www.figma.com/" target="_blank" rel="noopener noreferrer"><img src="./assets/icons/figma.svg" alt="" /><span>Figma</span></a></li>
                 </ul>
             </section>
 
@@ -501,7 +795,7 @@
                     </svg>
                     See it all on GitHub
                 </a>
-                <span>© Copyright 2026 - All rights reserved, Muhammad Alamin Islam</span>
+                <span>© Copyright 2026 - All rights reserved</span>
             </footer>
         </main>
         <script src="./app.js"></script>
