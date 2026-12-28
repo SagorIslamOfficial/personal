@@ -17,9 +17,18 @@ interface EmailAddress {
     name?: string;
 }
 
-function toApiAddress(value: string | EmailAddress): string | { email: string; name?: string } {
+type ApiAddress = string | { address: string; name?: string | null };
+
+/** REST API uses `address`; Workers binding uses `email` in its builder. */
+function toRestAddress(value: string | EmailAddress): ApiAddress {
     if (typeof value === "string") return value;
-    return value.name ? { email: value.email, name: value.name } : value.email;
+    if (value.name) return { address: value.email, name: value.name };
+    return value.email;
+}
+
+function toRestRecipients(value: string | EmailAddress): ApiAddress | ApiAddress[] {
+    const normalized = toRestAddress(value);
+    return Array.isArray(normalized) ? normalized : [normalized];
 }
 
 export async function sendViaCloudflareRest(
@@ -36,12 +45,12 @@ export async function sendViaCloudflareRest(
                 "Content-Type": "application/json",
             },
             body: JSON.stringify({
-                to: toApiAddress(message.to),
-                from: toApiAddress(message.from),
+                to: toRestRecipients(message.to),
+                from: toRestAddress(message.from),
                 subject: message.subject,
                 html: message.html,
                 text: message.text,
-                ...(message.replyTo ? { reply_to: toApiAddress(message.replyTo) } : {}),
+                ...(message.replyTo ? { reply_to: toRestAddress(message.replyTo) } : {}),
             }),
         },
     );

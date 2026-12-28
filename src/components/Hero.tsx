@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
 import { SITE, SOCIALS, type SocialKind } from "../data/portfolio";
 import { contributionWeeks, loadContributions, type ContributionData, type ContributionDay } from "../lib/contributions";
 import { hasSocialProfile, loadSocialProfile, type SocialProfile } from "../lib/social";
@@ -208,7 +208,6 @@ export default function Hero() {
     const [contributions, setContributions] = useState<ContributionData | null>(null);
     const cardIndex = useRef(-1);
     const requestId = useRef(0);
-    const hideContactTimer = useRef(0);
     const hideCardTimer = useRef(0);
     const contactCloseTimer = useRef(0);
     const cardCloseTimer = useRef(0);
@@ -232,7 +231,6 @@ export default function Hero() {
     };
 
     const openContact = () => {
-        window.clearTimeout(hideContactTimer.current);
         window.clearTimeout(contactCloseTimer.current);
         setContactLeaving(false);
         setContactOpen(true);
@@ -244,15 +242,10 @@ export default function Hero() {
         contactCloseTimer.current = window.setTimeout(() => {
             setContactOpen(false);
             setContactLeaving(false);
+            setStatus("");
+            setStatusError(false);
+            setForm(EMPTY_FORM);
         }, 150);
-    };
-
-    const closeContactSoon = () => {
-        window.clearTimeout(hideContactTimer.current);
-        hideContactTimer.current = window.setTimeout(() => {
-            const wrap = emailWrap.current;
-            if (wrap && !(wrap.matches(":hover") || wrap.contains(document.activeElement))) hideContact();
-        }, 120);
     };
 
     const submitContact = async (event: FormEvent<HTMLFormElement>) => {
@@ -275,13 +268,14 @@ export default function Hero() {
             const data = (await response.json().catch(() => null)) as {
                 error?: string;
                 message?: string;
+                details?: string;
             } | null;
             if (!response.ok) {
-                const hint =
-                    data?.error === "Server configuration error"
-                        ? "The form isn’t configured on this environment yet."
-                        : data?.error;
-                throw new Error(hint || "Could not send the message.");
+                if (data?.error === "Server configuration error") {
+                    throw new Error("The form isn’t configured on this environment yet.");
+                }
+                const base = data?.error || "Could not send the message.";
+                throw new Error(data?.details ? `${base} (${data.details})` : base);
             }
             setForm(EMPTY_FORM);
             setStatus(data?.message ? "Message sent. I’ll get back to you soon." : "Message sent.");
@@ -357,6 +351,28 @@ export default function Hero() {
         }, 150);
     };
 
+    useEffect(() => {
+        if (!contactOpen) return;
+        const onPointerDown = (event: PointerEvent) => {
+            const wrap = emailWrap.current;
+            if (!wrap || wrap.contains(event.target as Node)) return;
+            if (sending) return;
+            if (status && !statusError) {
+                hideContact();
+                return;
+            }
+            const hasDraft =
+                form.name.trim().length > 0 ||
+                form.email.trim().length > 0 ||
+                form.subject.trim().length > 0 ||
+                form.message.trim().length > 0;
+            if (hasDraft) return;
+            hideContact();
+        };
+        document.addEventListener("pointerdown", onPointerDown);
+        return () => document.removeEventListener("pointerdown", onPointerDown);
+    }, [contactOpen, sending, status, statusError, form]);
+
     useLayoutEffect(() => {
         if (!cardKind || !cardRef.current || !innerRef.current) return;
         const links = [...(socialsRef.current?.querySelectorAll<HTMLElement>(".social") || [])];
@@ -390,10 +406,6 @@ export default function Hero() {
                         if (event.pointerType === "mouse") openContact();
                     }}
                     onFocus={openContact}
-                    onPointerLeave={closeContactSoon}
-                    onBlur={(event) => {
-                        if (!event.currentTarget.contains(event.relatedTarget as Node)) hideContact();
-                    }}
                 >
                     <button
                         className="copy-email"
@@ -411,10 +423,37 @@ export default function Hero() {
                         hidden={!contactOpen}
                     >
                         <div className="contact-inner">
-                            <div className="contact-head">
-                                <strong>Send a message</strong>
-                                <p>I’ll get back to you soon.</p>
+                            <div className="contact-top">
+                                {status && !statusError ? (
+                                    <span className="contact-top-spacer" aria-hidden="true" />
+                                ) : (
+                                    <div className="contact-head">
+                                        <strong>Send a message</strong>
+                                    </div>
+                                )}
+                                <button
+                                    type="button"
+                                    className="contact-close"
+                                    aria-label="Close"
+                                    onClick={() => hideContact()}
+                                >
+                                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                                        <path
+                                            d="M6 6l12 12M18 6L6 18"
+                                            fill="none"
+                                            stroke="currentColor"
+                                            strokeWidth="2"
+                                            strokeLinecap="round"
+                                        />
+                                    </svg>
+                                </button>
                             </div>
+                            {status && !statusError ? (
+                                <p className="contact-sent" role="status" aria-live="polite">
+                                    {status}
+                                </p>
+                            ) : (
+                                <>
                             <form id="contact-form" onSubmit={(event) => void submitContact(event)}>
                                 <label>
                                     Name
@@ -465,16 +504,14 @@ export default function Hero() {
                                 <button className="send-btn" type="submit" disabled={sending}>
                                     {sending ? "Sending..." : "Send message"}
                                 </button>
-                                {status ? (
-                                    <p
-                                        className={`contact-status${statusError ? " is-error" : ""}`}
-                                        role="status"
-                                        aria-live="polite"
-                                    >
+                                {status && statusError ? (
+                                    <p className="contact-status is-error" role="status" aria-live="polite">
                                         {status}
                                     </p>
                                 ) : null}
                             </form>
+                                </>
+                            )}
                         </div>
                     </div>
                 </div>
