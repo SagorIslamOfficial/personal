@@ -252,7 +252,7 @@ export default function Menu() {
                     toggleMenu();
                 }}
             >
-                <img className="avatar" src={SITE.photo} alt={SITE.name} width={40} height={40} />
+                <img className="avatar" src={SITE.photo} alt={SITE.name} width={40} height={40} decoding="async" />
                 <div className="menu-status">
                     <div className="menu-identity">
                         <span className="menu-name">{SITE.name}</span>

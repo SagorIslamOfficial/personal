@@ -93,7 +93,7 @@ async function fetchText(url: string, headers: Record<string, string>) {
     const response = await fetch(url, {
         headers,
         redirect: "follow",
-        signal: AbortSignal.timeout(15000),
+        signal: AbortSignal.timeout(8000),
     });
     if (!response.ok) {
         throw new Error(`Fetch failed (${response.status})`);
@@ -115,7 +115,7 @@ function firstMatch(html: string, pattern: RegExp) {
 async function fetchX(): Promise<SocialProfile> {
     const response = await fetch(`https://api.fxtwitter.com/${PROFILES.x}`, {
         headers: { Accept: "application/json", "User-Agent": "Mozilla/5.0" },
-        signal: AbortSignal.timeout(15000),
+        signal: AbortSignal.timeout(8000),
     });
     if (!response.ok) throw new Error(`X fetch failed (${response.status})`);
     const payload = (await response.json()) as {
@@ -253,7 +253,7 @@ async function fetchFacebook(): Promise<SocialProfile> {
         "Accept-Language": "en-US,en;q=0.9",
     };
     let best: SocialProfile | null = null;
-    for (let attempt = 0; attempt < 3; attempt += 1) {
+    for (let attempt = 0; attempt < 2; attempt += 1) {
         const html = await fetchText(`https://m.facebook.com/${PROFILES.facebook}`, mobileHeaders);
         const profile = parseFacebook(html);
         if (!best || facebookComplete(profile)) best = profile;

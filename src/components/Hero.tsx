@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
+import { useLayoutEffect, useRef, useState, type FormEvent } from "react";
 import { SITE, SOCIALS, type SocialKind } from "../data/portfolio";
 import { contributionWeeks, loadContributions, type ContributionData, type ContributionDay } from "../lib/contributions";
 import { hasSocialProfile, loadSocialProfile, type SocialProfile } from "../lib/social";
@@ -212,15 +212,6 @@ export default function Hero() {
     const contactCloseTimer = useRef(0);
     const cardCloseTimer = useRef(0);
 
-    useEffect(() => {
-        void loadContributions().then(setContributions);
-        (["x", "linkedin", "facebook"] as const).forEach((network) => {
-            void loadSocialProfile(network)
-                .then((profile) => setProfiles((current) => ({ ...current, [network]: profile })))
-                .catch(() => {});
-        });
-    }, []);
-
     const copyEmail = async () => {
         try {
             await navigator.clipboard.writeText(SITE.email);
@@ -356,7 +347,7 @@ export default function Hero() {
 
     return (
         <section id="hero" className="section hero">
-            <h1>{SITE.name}</h1>
+            <h1>{SITE.name} (Sagor)</h1>
             <div className="lede">
                 <p>
                     👋 Hey! I'm a <strong>full-stack developer</strong> with 4+ years of experience, building with

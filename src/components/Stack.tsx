@@ -12,7 +12,7 @@ export default function Stack() {
                 {STACK.map((item) => (
                     <li key={item.name}>
                         <a href={item.href} target="_blank" rel="noopener noreferrer">
-                            <img src={item.icon} alt="" />
+                            <img src={item.icon} alt="" width={32} height={32} loading="lazy" decoding="async" />
                             <span>{item.name}</span>
                         </a>
                     </li>

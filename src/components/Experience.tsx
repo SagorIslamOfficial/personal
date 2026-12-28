@@ -15,7 +15,7 @@ function JobCard({ job }: { job: Job }) {
                         <>
                             <span>{job.role}</span>
                             <a className="company-link" href={job.companyUrl} target="_blank" rel="noopener noreferrer">
-                                <img src={job.logo} alt="" width={24} height={24} />
+                                <img src={job.logo} alt="" width={24} height={24} loading="lazy" decoding="async" />
                                 <span>{job.company}</span>
                             </a>
                         </>
@@ -35,7 +35,7 @@ function JobCard({ job }: { job: Job }) {
                 {chips.map((item) => (
                     <li key={item.name}>
                         <a href={item.href} target="_blank" rel="noopener noreferrer">
-                            <img src={item.icon} alt="" /> {item.name}
+                            <img src={item.icon} alt="" width={12} height={12} loading="lazy" decoding="async" /> {item.name}
                         </a>
                     </li>
                 ))}
@@ -73,13 +73,13 @@ export default function Experience() {
                         <JobCard key={job.period} job={job} />
                     ))}
                 </ul>
-                <div hidden={!open}>
+                {open ? (
                     <ul className="jobs">
                         {extra.map((job) => (
                             <JobCard key={job.period} job={job} />
                         ))}
                     </ul>
-                </div>
+                ) : null}
                 <button
                     className="see-more"
                     type="button"

@@ -4,19 +4,21 @@ import { DemoMark, GithubMark, ProjectsIcon } from "./icons";
 
 function ProjectCard({ project, index }: { project: Project; index: number }) {
     const [active, setActive] = useState(0);
+    const src = project.images[active] || project.images[0];
 
     return (
         <li className="project-item" style={{ "--i": index } as CSSProperties}>
             <article className="project-card">
                 <div className="project-media">
-                    {project.images.map((src, imageIndex) => (
-                        <img
-                            key={src + imageIndex}
-                            className={`project-image${active === imageIndex ? " is-active" : ""}`}
-                            src={src}
-                            alt={`${project.title} preview ${imageIndex + 1}`}
-                        />
-                    ))}
+                    <img
+                        className="project-image is-active"
+                        src={src}
+                        alt={`${project.title} preview ${active + 1}`}
+                        width={960}
+                        height={378}
+                        loading={index < VISIBLE_PROJECTS ? "eager" : "lazy"}
+                        decoding="async"
+                    />
                 </div>
                 <div className="project-body">
                     <div className="project-head">

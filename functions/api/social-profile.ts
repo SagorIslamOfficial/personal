@@ -9,7 +9,7 @@ export async function onRequestGet(context: { request: Request }) {
             status: 200,
             headers: {
                 "Content-Type": "application/json",
-                "Cache-Control": "no-store",
+                "Cache-Control": "public, max-age=300",
             },
         });
     } catch (error) {

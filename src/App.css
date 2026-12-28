@@ -1563,23 +1563,8 @@ main {
 }
 
 .top-fade div:nth-child(2) {
-    mask-image: linear-gradient(to bottom, #000 0%, #000 85%, transparent 100%);
-    backdrop-filter: blur(1px);
-}
-
-.top-fade div:nth-child(3) {
-    mask-image: linear-gradient(to bottom, #000 0%, #000 55%, transparent 80%);
-    backdrop-filter: blur(4px);
-}
-
-.top-fade div:nth-child(4) {
-    mask-image: linear-gradient(to bottom, #000 0%, #000 30%, transparent 55%);
+    mask-image: linear-gradient(to bottom, #000 0%, #000 42%, transparent 100%);
     backdrop-filter: blur(8px);
-}
-
-.top-fade div:nth-child(5) {
-    mask-image: linear-gradient(to bottom, #000 0%, #000 12%, transparent 32%);
-    backdrop-filter: blur(16px);
 }
 
 @media (prefers-reduced-motion: reduce) {

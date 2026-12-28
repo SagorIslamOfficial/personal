@@ -15,9 +15,6 @@ export function App() {
             <div className="top-fade" aria-hidden="true">
                 <div></div>
                 <div></div>
-                <div></div>
-                <div></div>
-                <div></div>
             </div>
             <main>
                 <Hero />

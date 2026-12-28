@@ -1,7 +1,7 @@
 export const SITE = {
     name: "Muhammad Alamin Islam",
     email: "sagor_islam@icloud.com",
-    photo: "/assets/images/image-of-md-alamin-islam.png",
+    photo: "/assets/images/avatar.jpg",
     resume: "https://drive.google.com/file/d/1brREhxQxVv_n_xpVLEasWeRWy6Vr-Ksp/view?usp=drive_link",
     github: "https://github.com/SagorIslamOfficial",
     githubUser: "SagorIslamOfficial",
@@ -131,57 +131,57 @@ export type Project = {
     demo?: string;
 };
 
-const preview = (start: number) =>
-    [0, 1, 2, 3].map((offset) => `/assets/images/${((start + offset - 1) % 4) + 1}.jpg`);
+const preview = (slug: string) =>
+    [1, 2, 3, 4].map((index) => `/assets/images/projects/${slug}-${index}.jpg`);
 
 export const PROJECTS: Project[] = [
     {
         title: "Expense Note",
         description: "Family expense tracking with budgets, receipts, roles, and spending analytics.",
         stack: ["React", "TypeScript", "Tailwind", "Supabase"],
-        images: preview(1),
+        images: preview("expense"),
         code: "https://github.com/SagorIslamOfficial/expenses-management",
     },
     {
         title: "CRM",
         description: "Order management for customers, products, shops, and payments.",
         stack: ["Laravel", "Inertia", "React", "MySQL"],
-        images: preview(2),
+        images: preview("crm"),
         code: "https://github.com/SagorIslamOfficial/crm",
     },
     {
         title: "GitHub Line Scope",
         description: "Repository line counts, language breakdown, history, and comparison.",
         stack: ["JavaScript", "Chrome", "GitHub API"],
-        images: preview(3),
+        images: preview("scope"),
         code: "https://github.com/SagorIslamOfficial/github-line-scope-chrome-extension",
     },
     {
         title: "SnapShot X",
         description: "Capture, annotate, and export screenshots from the browser.",
         stack: ["TypeScript", "Canvas", "Chrome"],
-        images: preview(4),
+        images: preview("snapshot"),
         code: "https://github.com/SagorIslamOfficial/snap-shot-x",
     },
     {
         title: "Tab Suspender",
         description: "Chrome extension that suspends inactive tabs to save memory and battery.",
         stack: ["JavaScript", "Chrome"],
-        images: preview(1),
+        images: preview("suspender"),
         code: "https://github.com/SagorIslamOfficial/tab-suspender",
     },
     {
         title: "Task Manager",
         description: "Vue task app with login, priorities, due dates, and a Laravel API.",
         stack: ["Vue", "TypeScript", "Laravel", "Tailwind"],
-        images: preview(2),
+        images: preview("tasks"),
         code: "https://github.com/SagorIslamOfficial/task-frontend-spa",
     },
     {
         title: "Prayer Times",
         description: "Prayer times page that detects location, date, and the next reminder.",
         stack: ["JavaScript", "HTML", "CSS"],
-        images: preview(3),
+        images: preview("prayer"),
         code: "https://github.com/SagorIslamOfficial/prayer-times",
         demo: "https://sagorislamofficial.github.io/prayer-times/",
     },
@@ -189,7 +189,7 @@ export const PROJECTS: Project[] = [
         title: "Portfolio",
         description: "Personal portfolio website with projects, experience, and contact.",
         stack: ["React", "TypeScript", "Vite", "Tailwind"],
-        images: preview(4),
+        images: preview("portfolio"),
         code: "https://github.com/SagorIslamOfficial/personal",
         demo: "https://sagorislam.dev",
     },

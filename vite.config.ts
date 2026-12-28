@@ -24,7 +24,7 @@ function socialProfileApi(): Plugin {
                 const data: SocialProfile = await fetchSocialProfile(network);
                 res.statusCode = 200;
                 res.setHeader("Content-Type", "application/json");
-                res.setHeader("Cache-Control", "no-store");
+                res.setHeader("Cache-Control", "public, max-age=300");
                 res.end(JSON.stringify(data));
             } catch (error) {
                 const status =
@@ -47,7 +47,7 @@ export default defineConfig({
     plugins: [socialProfileApi(), react()],
     build: {
         outDir: "dist",
-        sourcemap: true,
+        sourcemap: false,
     },
     server: {
         port: 3000,
