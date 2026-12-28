@@ -1,10 +1,12 @@
 import { useState } from "react";
-import { JOBS, VISIBLE_JOBS, type Job } from "../data/portfolio";
+import { JOBS, VISIBLE_BULLETS, VISIBLE_JOBS, type Job } from "../data/portfolio";
 import { ExperienceIcon } from "./icons";
 
 function JobCard({ job }: { job: Job }) {
     const [expanded, setExpanded] = useState(false);
     const chips = expanded ? [...job.stack, ...job.extraStack] : job.stack;
+    const bullets = expanded ? job.bullets : job.bullets.slice(0, VISIBLE_BULLETS);
+    const hasMore = job.bullets.length > VISIBLE_BULLETS || job.extraStack.length > 0;
 
     return (
         <li>
@@ -25,7 +27,7 @@ function JobCard({ job }: { job: Job }) {
                 </h3>
             </div>
             <ul className="bullets">
-                {job.bullets.map((bullet) => (
+                {bullets.map((bullet) => (
                     <li key={bullet.text} tabIndex={0} data-tip={bullet.tip}>
                         {bullet.text}
                     </li>
@@ -39,7 +41,7 @@ function JobCard({ job }: { job: Job }) {
                         </a>
                     </li>
                 ))}
-                {job.extraStack.length > 0 && (
+                {hasMore && (
                     <li className="chip-toggle-item">
                         <button
                             className="see-more"

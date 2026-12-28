@@ -751,7 +751,8 @@ main {
     margin: 0.5rem 0 0;
     padding-left: 0;
     color: var(--muted);
-    line-height: 1.625;
+    font-size: 0.875rem;
+    line-height: 1.5;
     list-style: none;
     text-wrap: pretty;
 }

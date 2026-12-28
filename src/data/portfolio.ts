@@ -206,3 +206,4 @@ export const PROJECTS: Project[] = [
 
 export const VISIBLE_PROJECTS = 4;
 export const VISIBLE_JOBS = 2;
+export const VISIBLE_BULLETS = 7;
