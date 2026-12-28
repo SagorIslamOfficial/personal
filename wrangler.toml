@@ -6,6 +6,3 @@ pages_build_output_dir = "dist"
 CONTACT_EMAIL = "me@sagorislam.dev"
 CONTACT_FROM = "me@sagorislam.dev"
 CONTACT_FROM_NAME = "sagorislam.dev"
-
-[[send_email]]
-name = "EMAIL"

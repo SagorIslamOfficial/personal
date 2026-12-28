@@ -1,24 +1,29 @@
 # Muhammad Alamin Islam
 
-Portfolio site: [sagorislam.dev](https://sagorislam.dev) · React, Vite, TypeScript · hosted on Cloudflare Pages.
+Portfolio site: [sagorislam.dev](https://sagorislam.dev) · React, Vite, TypeScript · Cloudflare Pages.
 
 ## Scripts
 
 ```bash
 bun install
-bun run dev          # Vite (contact API via .dev.vars)
+bun run dev
 bun run build
-bun run pages:dev    # build + Pages Functions (EMAIL binding)
+bun run pages:dev
 bun run type-check
 bun run lint
 ```
 
 ## Contact form
 
-Posts to `/contact`. Production sends mail with the Cloudflare **`EMAIL`** binding (`wrangler.toml`, project name **`personal-website`**). Inbox and sender: **`me@sagorislam.dev`**.
+`POST /contact` → Cloudflare Email Sending REST API. Mail to/from **`me@sagorislam.dev`** (`wrangler.toml` `[vars]` + code).
 
-**Cloudflare (once):** Email Sending on **sagorislam.dev**, verify destination **`me@sagorislam.dev`**, deploy latest `wrangler.toml`.
+**Pages (production):** `wrangler.toml` cannot declare `send_email` yet. In **personal-website → Settings → Environment variables**, set for Production (and Preview if needed):
 
-**Local:** Copy `.dev.vars.example` → `.dev.vars`, set `CLOUDFLARE_ACCOUNT_ID` + `CLOUDFLARE_API_TOKEN` (Email Sending Write), restart dev. Or use `bun run pages:dev`.
+- `CLOUDFLARE_ACCOUNT_ID` (variable)
+- `CLOUDFLARE_API_TOKEN` (secret, **Email Sending Write**)
+
+**Local:** `.dev.vars` from `.dev.vars.example` with the same keys; restart dev.
+
+**Email dashboard:** Email Sending on **sagorislam.dev**, verified destination **`me@sagorislam.dev`**.
 
 Social cards: `/api/social-profile`.
