@@ -101,10 +101,25 @@ async function fetchText(url: string, headers: Record<string, string>) {
     return response.text();
 }
 
+const UTC_MONTHS = [
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December",
+];
+
 function joinedLabel(value: string) {
     const date = new Date(value);
     if (Number.isNaN(date.getTime())) return "";
-    return `Joined ${date.toLocaleString("en-US", { month: "long", year: "numeric", timeZone: "UTC" })}`;
+    return `Joined ${UTC_MONTHS[date.getUTCMonth()]} ${date.getUTCFullYear()}`;
 }
 
 function firstMatch(html: string, pattern: RegExp) {
@@ -117,8 +132,9 @@ async function fetchX(): Promise<SocialProfile> {
         headers: { Accept: "application/json", "User-Agent": "Mozilla/5.0" },
         signal: AbortSignal.timeout(8000),
     });
-    if (!response.ok) throw new Error(`X fetch failed (${response.status})`);
-    const payload = (await response.json()) as {
+    const payload = (await response.json().catch(() => null)) as {
+        code?: number;
+        message?: string;
         user?: {
             screen_name?: string;
             name?: string;
@@ -134,9 +150,12 @@ async function fetchX(): Promise<SocialProfile> {
             banner_url?: string;
             url?: string;
         };
-    };
-    const user = payload?.user;
-    if (!user?.screen_name) throw new Error("X profile missing");
+    } | null;
+    if (!response.ok || !payload || payload.code !== 200 || !payload.user?.screen_name) {
+        const detail = payload?.message || `HTTP ${response.status}`;
+        throw new Error(`X fetch failed (${detail})`);
+    }
+    const user = payload.user;
     const avatar = String(user.avatar_url || "").replace("_normal.", "_400x400.");
     const banner = user.banner_url ? `${user.banner_url}/1500x500` : "";
     return {
@@ -158,56 +177,68 @@ async function fetchX(): Promise<SocialProfile> {
     };
 }
 
+function linkedInHead(html: string) {
+    const headEnd = html.indexOf("</head>");
+    return headEnd > 0 ? html.slice(0, Math.min(headEnd + 7, 180_000)) : html.slice(0, 180_000);
+}
+
+function linkedInDetails(description: string) {
+    const text = latinDigits(decode(description));
+    const parts = text
+        .split(/[·•]/)
+        .map((part) => part.trim())
+        .filter(Boolean);
+    let about = (parts[0] || "").split(/…|\.\.\./)[0].trim();
+    if (about.length > 120) {
+        about = `${about.slice(0, 117).trimEnd()}…`;
+    }
+    let location = "";
+    let followers = "";
+    let connections = englishStat(text.match(/([\d,.]+)\+?\s*(?:সংযোগ|connections?)/i)?.[0] || "");
+    let company = "";
+    let school = "";
+    for (const part of parts) {
+        if (!location && /(?:অবস্থান|location):\s*/i.test(part)) {
+            location = part.replace(/^(অবস্থান|location):\s*/i, "").trim();
+        } else if (!location && /^dhaka/i.test(part)) {
+            location = part;
+        }
+        if (!followers && /follower|অনুসারী/i.test(part)) followers = englishStat(part);
+        if (!connections && /connection|সংযোগ/i.test(part)) connections = englishStat(part);
+        if (!company && /(?:অভিজ্ঞতা|experience):/i.test(part)) {
+            company = part.replace(/^(Experience|অভিজ্ঞতা):\s*/i, "").trim();
+        }
+        if (!school && /(?:শিক্ষা|education):/i.test(part)) {
+            school = part.replace(/^(Education|শিক্ষা):\s*/i, "").trim();
+        }
+    }
+    return { about, location, followers, connections, company, school };
+}
+
 async function fetchLinkedIn(): Promise<SocialProfile> {
     const html = await fetchText(`https://www.linkedin.com/in/${PROFILES.linkedin}`, {
         "User-Agent": "facebookexternalhit/1.1",
         Accept: "text/html",
         "Accept-Language": "en-US,en;q=0.9",
     });
-    const name = firstMatch(html, /top-card-layout__title[^>]*>\s*([^<]+)/i) || "Muhammad Alamin Islam";
-    const location =
-        firstMatch(html, /profile-info-subheader[\s\S]*?<span>([^<]+)<\/span>/i) ||
-        meta(html, "og:description").split("অবস্থান:")[1]?.split("·")[0]?.trim() ||
-        "";
-    const statSpans = [...html.matchAll(/not-first-middot[\s\S]*?<\/div>/gi)][0]?.[0] || "";
-    const stats = [...statSpans.matchAll(/<span>\s*([^<]+?)\s*<\/span>/gi)].map((match) => englishStat(match[1]));
-    const description = meta(html, "og:description");
-    const about = description.split("·")[0]?.trim() || "";
-    const company =
-        firstMatch(html, /অভিজ্ঞতা:([^·<]+)/i) ||
-        firstMatch(html, /Experience:([^·<]+)/i) ||
-        firstMatch(html, />\s*(bPlugins)\s*</i);
-    const school =
-        firstMatch(html, /শিক্ষা:([^·<]+)/i) ||
-        firstMatch(html, /Education:([^·<]+)/i) ||
-        firstMatch(html, />(Stamford University Bangladesh)</i);
-    const cover = decode(
-        html.match(/https:\/\/media\.licdn\.com\/dms\/image\/[^"' ]*profile-displaybackgroundimage[^"' ]*/i)?.[0] || "",
-    );
-    const ogAvatar = meta(html, "og:image");
-    const avatarId = ogAvatar.match(/\/(D5603AQEwTNRuC3OZbw|[^/]+)\/profile-displayphoto/)?.[1];
-    const largerAvatar = avatarId
-        ? decode(
-              html.match(
-                  new RegExp(
-                      `https://media\\.licdn\\.com/dms/image/[^"' ]*${avatarId}/profile-displayphoto-shrink_400_400[^"' ]*`,
-                  ),
-              )?.[0] || "",
-          )
-        : "";
-    const avatar = largerAvatar || ogAvatar;
-    if (!avatar && !cover) throw new Error("LinkedIn profile missing");
+    const head = linkedInHead(html);
+    const title = meta(head, "og:title");
+    const name = title.replace(/\s*[\|\-–].*$/u, "").trim() || "Muhammad Alamin Islam";
+    const description = meta(head, "og:description");
+    const details = linkedInDetails(description);
+    const avatar = meta(head, "og:image");
+    if (!name && !avatar) throw new Error("LinkedIn profile missing");
     return {
         network: "linkedin",
         name,
-        location: location.replace(/^অবস্থান:\s*/, ""),
-        followers: stats.find((item) => /follower/i.test(item)) || "",
-        connections: stats.find((item) => /connection/i.test(item)) || "",
-        about,
-        company,
-        school,
+        location: details.location,
+        followers: details.followers || "",
+        connections: details.connections || "",
+        about: details.about,
+        company: details.company,
+        school: details.school,
         avatar,
-        cover,
+        cover: "",
         url: `https://www.linkedin.com/in/${PROFILES.linkedin}`,
     };
 }

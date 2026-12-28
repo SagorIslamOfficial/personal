@@ -29,7 +29,13 @@ export function loadSocialProfile(network: string) {
     if (existing) return existing;
     const pending = fetch(`/api/social-profile?network=${encodeURIComponent(network)}`)
         .then(async (response) => {
-            const data = (await response.json()) as SocialProfile & { error?: string };
+            const raw = await response.text();
+            let data: (SocialProfile & { error?: string }) | null = null;
+            try {
+                data = JSON.parse(raw) as SocialProfile & { error?: string };
+            } catch {
+                throw new Error(raw.trim() || "Profile fetch failed");
+            }
             if (!response.ok) throw new Error(data.error || "Profile fetch failed");
             return data;
         })

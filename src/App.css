@@ -137,6 +137,8 @@ main {
 }
 
 .contact-row {
+    position: relative;
+    z-index: 2;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -274,6 +276,15 @@ main {
     width: 100%;
 }
 
+.hover-card.social-card {
+    width: max-content;
+    height: auto;
+    align-items: stretch;
+    overflow: hidden;
+    background: var(--surface);
+    transition-property: left, opacity;
+}
+
 .social-card-inner.is-fly-in {
     animation: fly-in 0.3s cubic-bezier(0, 0, 0.2, 1);
 }
@@ -288,7 +299,6 @@ main {
 
 @keyframes fly-in {
     from {
-        opacity: 0.2;
         transform: translateX(var(--fly, 0));
         filter: blur(2px);
     }
@@ -313,6 +323,7 @@ main {
     flex-direction: column;
     gap: 0.75rem;
     padding: 0.75rem;
+    border-radius: inherit;
 }
 
 .github-head {
@@ -407,6 +418,7 @@ main {
     position: relative;
     width: min(19.5rem, calc(100vw - 2rem));
     overflow: hidden;
+    border-radius: inherit;
 }
 
 .profile-cover {
@@ -442,7 +454,8 @@ main {
 }
 
 .facebook-profile .profile-avatar {
-    top: 6.2rem;
+    top: 4.35rem;
+    transform: none;
 }
 
 .profile-avatar img {
@@ -571,13 +584,51 @@ main {
 }
 
 .linkedin-profile {
+    isolation: isolate;
     background: #fff;
     color: #191919;
+}
+
+.linkedin-profile:not(:has(.profile-cover))::before {
+    content: "";
+    display: block;
+    height: 4.5rem;
+    background: linear-gradient(135deg, #d9e6f2 0%, #9bb8d3 55%, #6f97bf 100%);
+}
+
+.linkedin-profile .profile-cover {
+    height: 4.5rem;
+    object-fit: cover;
+}
+
+.linkedin-profile .profile-avatar {
+    top: 2.65rem;
+    z-index: 2;
+    background: #fff;
+    transform: none;
+}
+
+.linkedin-profile .profile-body {
+    position: relative;
+    z-index: 1;
+    background: #fff;
 }
 
 .linkedin-profile .profile-meta,
 .linkedin-profile .profile-stats {
     color: #666;
+}
+
+.linkedin-profile .linkedin-headline {
+    color: #191919;
+    font-size: 0.82rem;
+}
+
+.linkedin-profile .profile-bio {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
 }
 
 .profile-cta.linkedin {

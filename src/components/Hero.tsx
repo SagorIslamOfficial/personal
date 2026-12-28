@@ -134,16 +134,16 @@ function SocialCardBody({ kind, profile, contributions }: { kind: SocialKind; pr
     }
     if (kind === "linkedin") {
         const stats = [profile.followers, profile.connections].filter(Boolean).join(" · ");
+        const headline = [profile.company, profile.school].filter(Boolean).join(" · ");
         return (
             <div className="profile-card linkedin-profile">
                 <ProfileImages data={profile} />
                 <div className="profile-body">
                     <div className="profile-name">{profile.name}</div>
+                    {headline ? <p className="profile-meta linkedin-headline">{headline}</p> : null}
                     {profile.location ? <p className="profile-meta">{profile.location}</p> : null}
                     {stats ? <p className="profile-stats">{stats}</p> : null}
                     {profile.about ? <p className="profile-bio">{profile.about}</p> : null}
-                    {profile.company ? <p className="profile-meta">{profile.company}</p> : null}
-                    {profile.school ? <p className="profile-meta">{profile.school}</p> : null}
                     <div className="profile-actions">
                         <a className="profile-cta linkedin" href={profile.url} target="_blank" rel="noopener noreferrer">
                             Follow
@@ -290,15 +290,12 @@ export default function Hero() {
 
     const placeCard = (link: HTMLElement, instant: boolean) => {
         const card = cardRef.current;
-        const inner = innerRef.current;
-        if (!card || !inner) return;
+        if (!card) return;
         const center = link.offsetLeft + link.offsetWidth / 2;
         card.style.transitionDuration = instant ? "0s" : "";
         card.style.left = `${center}px`;
-        card.style.width = "auto";
-        card.style.height = "auto";
-        card.style.width = `${inner.offsetWidth}px`;
-        card.style.height = `${inner.offsetHeight}px`;
+        card.style.removeProperty("width");
+        card.style.removeProperty("height");
         if (instant) {
             window.setTimeout(() => {
                 card.style.transitionDuration = "";

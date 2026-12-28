@@ -2,7 +2,7 @@ export const SITE = {
     name: "Muhammad Alamin Islam",
     email: "me@sagorislam.dev",
     photo: "/assets/images/avatar.jpg",
-    resume: "https://drive.google.com/file/d/1brREhxQxVv_n_xpVLEasWeRWy6Vr-Ksp/view?usp=drive_link",
+    resume: "https://drive.google.com/file/d/1nk0RAyqHqZMAqXlD8yzc_Hl_59s4iBxm/view?usp=sharing",
     github: "https://github.com/SagorIslamOfficial",
     githubUser: "SagorIslamOfficial",
 } as const;
