@@ -5,6 +5,14 @@ interface EmailTemplateData {
     message: string;
 }
 
+function escapeHtml(text: string): string {
+    return text
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+}
+
 /**
  * Simple markdown to HTML converter
  */
@@ -56,7 +64,10 @@ function markdownToHtml(text: string): string {
  */
 export function generateEmailHtml(data: EmailTemplateData): string {
     const { name, email, subject, message } = data;
-    const formattedMessage = markdownToHtml(message);
+    const safeName = escapeHtml(name);
+    const safeEmail = escapeHtml(email);
+    const safeSubject = escapeHtml(subject);
+    const formattedMessage = markdownToHtml(escapeHtml(message));
 
     // Get current UTC time
     const now = new Date();
@@ -70,7 +81,7 @@ export function generateEmailHtml(data: EmailTemplateData): string {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>New Message from ${name}</title>
+    <title>New Message from ${safeName}</title>
     <style>
         @media only screen and (max-width: 600px) {
             .email-container { width: 100% !important; max-width: 100% !important; }
@@ -95,7 +106,7 @@ export function generateEmailHtml(data: EmailTemplateData): string {
                     <tr>
                         <td class="email-padding" style="padding: 32px 40px; border-bottom: 1px solid #e5e5e5;">
                             <h1 class="header-text" style="margin: 0; font-size: 24px; font-weight: 600; color: #1a1a1a; line-height: 1.3;">
-                                ${subject}
+                                ${safeSubject}
                             </h1>
                         </td>
                     </tr>
@@ -106,17 +117,17 @@ export function generateEmailHtml(data: EmailTemplateData): string {
                                 <tr>
                                     <td style="vertical-align: top;">
                                         <p style="margin: 0; font-size: 14px; color: #666666;">From</p>
-                                        <p style="margin: 4px 0 0 0; font-size: 15px; color: #1a1a1a; font-weight: 500;">${name}</p>
+                                        <p style="margin: 4px 0 0 0; font-size: 15px; color: #1a1a1a; font-weight: 500;">${safeName}</p>
                                     </td>
                                     <td align="right" style="vertical-align: top;">
-                                        <a class="reply-button" href="mailto:${email}?subject=Re: ${encodeURIComponent(subject)}&body=${encodeURIComponent(replyBody)}" style="display: inline-flex; align-items: center; background-color: #F59E0B; color: #fff; text-decoration: none; font-size: 14px; padding: 10px 20px; border-radius: 6px; font-weight: 600;">
+                                        <a class="reply-button" href="mailto:${safeEmail}?subject=Re: ${encodeURIComponent(subject)}&body=${encodeURIComponent(replyBody)}" style="display: inline-flex; align-items: center; background-color: #F59E0B; color: #fff; text-decoration: none; font-size: 14px; padding: 10px 20px; border-radius: 6px; font-weight: 600;">
                                             Reply
                                         </a>
                                     </td>
                                 </tr>
                             </table>
                             <p style="margin: 12px 0 0 0; font-size: 14px; color: #666666;">
-                                <a href="mailto:${email}" style="color: #0066cc; text-decoration: none;">${email}</a>
+                                <a href="mailto:${safeEmail}" style="color: #0066cc; text-decoration: none;">${safeEmail}</a>
                             </p>
                         </td>
                     </tr>

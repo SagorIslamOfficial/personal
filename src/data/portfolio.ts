@@ -1,6 +1,6 @@
 export const SITE = {
     name: "Muhammad Alamin Islam",
-    email: "sagor_islam@icloud.com",
+    email: "me@sagorislam.dev",
     photo: "/assets/images/avatar.jpg",
     resume: "https://drive.google.com/file/d/1brREhxQxVv_n_xpVLEasWeRWy6Vr-Ksp/view?usp=drive_link",
     github: "https://github.com/SagorIslamOfficial",

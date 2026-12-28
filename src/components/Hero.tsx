@@ -198,6 +198,7 @@ export default function Hero() {
     const [contactLeaving, setContactLeaving] = useState(false);
     const [form, setForm] = useState(EMPTY_FORM);
     const [status, setStatus] = useState("");
+    const [statusError, setStatusError] = useState(false);
     const [sending, setSending] = useState(false);
     const [cardKind, setCardKind] = useState<SocialKind | null>(null);
     const [cardError, setCardError] = useState(false);
@@ -258,17 +259,35 @@ export default function Hero() {
         event.preventDefault();
         setSending(true);
         setStatus("");
+        setStatusError(false);
+        const payload = {
+            name: form.name.trim(),
+            email: form.email.trim(),
+            subject: form.subject.trim(),
+            message: form.message.trim(),
+        };
         try {
             const response = await fetch("/contact", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(form),
+                body: JSON.stringify(payload),
             });
-            const data = (await response.json().catch(() => null)) as { error?: string } | null;
-            if (!response.ok) throw new Error(data?.error || "Could not send the message.");
+            const data = (await response.json().catch(() => null)) as {
+                error?: string;
+                message?: string;
+            } | null;
+            if (!response.ok) {
+                const hint =
+                    data?.error === "Server configuration error"
+                        ? "The form isn’t configured on this environment yet."
+                        : data?.error;
+                throw new Error(hint || "Could not send the message.");
+            }
             setForm(EMPTY_FORM);
-            setStatus("Message sent. I’ll get back to you soon.");
+            setStatus(data?.message ? "Message sent. I’ll get back to you soon." : "Message sent.");
+            setStatusError(false);
         } catch (error) {
+            setStatusError(true);
             setStatus(error instanceof Error ? error.message : "Could not send the message.");
         } finally {
             setSending(false);
@@ -446,7 +465,15 @@ export default function Hero() {
                                 <button className="send-btn" type="submit" disabled={sending}>
                                     {sending ? "Sending..." : "Send message"}
                                 </button>
-                                {status ? <p className="contact-success">{status}</p> : null}
+                                {status ? (
+                                    <p
+                                        className={`contact-status${statusError ? " is-error" : ""}`}
+                                        role="status"
+                                        aria-live="polite"
+                                    >
+                                        {status}
+                                    </p>
+                                ) : null}
                             </form>
                         </div>
                     </div>

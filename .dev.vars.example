@@ -1,0 +1,11 @@
+# Copy to .dev.vars (gitignored) for local `bun run dev` contact form.
+# Production uses the EMAIL binding from wrangler.toml (no token in Workers).
+
+# Inbox for contact notifications (must be a verified destination on Workers Free)
+CONTACT_EMAIL=me@sagorislam.dev
+CONTACT_FROM=me@sagorislam.dev
+CONTACT_FROM_NAME=sagorislam.dev
+
+# Local dev only: REST API (API token needs "Email Sending Write")
+CLOUDFLARE_ACCOUNT_ID=
+CLOUDFLARE_API_TOKEN=
