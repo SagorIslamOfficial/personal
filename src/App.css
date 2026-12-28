@@ -173,7 +173,7 @@ main {
     }
 
     .project-card {
-        border-radius: 0.75rem;
+        border-radius: 1.15rem;
     }
 }
 
@@ -860,13 +860,31 @@ main {
     color: var(--fg);
 }
 
+#projects {
+    scroll-margin-top: 7rem;
+}
+
+@media (width >= 40rem) {
+    #projects {
+        width: min(calc(100vw - 4rem), 52rem);
+        margin-left: 50%;
+        transform: translateX(-50%);
+    }
+}
+
 .project-grid {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: 1.25rem;
+    gap: 1rem;
     margin: 0;
     padding: 0;
     list-style: none;
+}
+
+@media (width >= 40rem) {
+    .project-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
 }
 
 .project-item {
@@ -883,58 +901,122 @@ main {
 }
 
 .project-card {
-    --project-card: var(--surface);
-    --project-body: color-mix(in srgb, var(--fg) 4%, var(--surface));
     --project-chip: color-mix(in srgb, var(--fg) 7%, var(--surface));
     display: flex;
     height: 100%;
     flex-direction: column;
     overflow: hidden;
-    border: 1px solid var(--border);
-    border-radius: 0.5rem;
-    background: var(--project-card);
+    border-radius: 1rem;
+    background: var(--surface);
+    box-shadow: 0 2px 10px rgb(28 25 23 / 6%);
+    transition: transform 0.15s ease;
+}
+
+.dark .project-card {
+    box-shadow: 0 2px 12px rgb(0 0 0 / 28%);
+}
+
+.project-card:hover {
+    transform: translateY(-2px);
 }
 
 .project-media {
     position: relative;
-    aspect-ratio: 16 / 6.3;
+    aspect-ratio: 16 / 9;
     overflow: hidden;
-    background: #0a0a0a;
+    background: color-mix(in srgb, var(--fg) 8%, var(--surface));
 }
 
 .project-image {
-    position: absolute;
-    inset: 0;
+    display: block;
     width: 100%;
     height: 100%;
     object-fit: cover;
-    opacity: 0;
-    transform: scale(1.04);
-    transition:
-        opacity 0.4s ease,
-        transform 0.55s ease;
 }
 
-.project-image.is-active {
-    opacity: 1;
-    transform: scale(1);
+.project-notch {
+    --notch-bg: var(--surface);
+    --notch-r: 0.7rem;
+    position: absolute;
+    right: 0.85rem;
+    bottom: -1px;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    max-width: calc(100% - 1.7rem);
+    border-radius: 0.85rem 0.85rem 0 0;
+    padding: 0.35rem 0.35rem 0.3rem 0.7rem;
+    background: var(--notch-bg);
+    color: var(--fg);
+    font-size: 0.75rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.project-notch::before,
+.project-notch::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    width: var(--notch-r);
+    height: var(--notch-r);
+    pointer-events: none;
+}
+
+.project-notch::before {
+    right: 100%;
+    background: radial-gradient(circle at 0 0, transparent calc(var(--notch-r) - 0.6px), var(--notch-bg) var(--notch-r));
+}
+
+.project-notch::after {
+    left: 100%;
+    background: radial-gradient(circle at 100% 0, transparent calc(var(--notch-r) - 0.6px), var(--notch-bg) var(--notch-r));
+}
+
+.project-notch span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.project-notch-arrows {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.3rem;
+}
+
+.project-notch button {
+    display: inline-flex;
+    width: 1.65rem;
+    height: 1.65rem;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: 999px;
+    padding: 0;
+    background: color-mix(in srgb, var(--fg) 7%, var(--surface));
+    color: var(--fg);
+}
+
+.project-notch button:hover,
+.project-notch button:focus-visible {
+    background: var(--fg);
+    color: var(--bg);
+}
+
+.project-notch svg {
+    width: 0.85rem;
+    height: 0.85rem;
 }
 
 .project-body {
     display: flex;
     flex: 1;
     flex-direction: column;
-    gap: 0.85rem;
-    padding: 1.15rem 1.15rem 1rem;
-    background: var(--project-body);
-}
-
-.project-head {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 0.75rem;
-    min-width: 0;
+    gap: 0.55rem;
+    padding: 1rem;
 }
 
 .project-card h3,
@@ -943,7 +1025,6 @@ main {
 }
 
 .project-card h3 {
-    min-width: 0;
     font-weight: 600;
     line-height: 1.3;
 }
@@ -958,28 +1039,6 @@ main {
     -webkit-line-clamp: 2;
 }
 
-.project-dots {
-    display: flex;
-    flex-shrink: 0;
-    align-items: center;
-    gap: 0.35rem;
-    padding-top: 0.45rem;
-}
-
-.project-dots button {
-    width: 1.5rem;
-    height: 0.25rem;
-    border: 0;
-    border-radius: 2px;
-    padding: 0;
-    background: color-mix(in srgb, var(--fg) 22%, transparent);
-    transition: background 0.25s ease;
-}
-
-.project-dots button.is-active {
-    background: var(--fg);
-}
-
 .project-stack {
     display: flex;
     flex-wrap: wrap;
@@ -990,21 +1049,27 @@ main {
 }
 
 .project-stack li {
-    border-radius: 0.25rem;
-    padding: 0.25rem 0.65rem;
+    border-radius: 999px;
+    padding: 0.28rem 0.7rem;
     background: var(--project-chip);
     color: var(--fg);
     font-size: 0.75rem;
     line-height: 1.1rem;
 }
 
+.project-foot {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    margin-top: auto;
+    padding-top: 0.45rem;
+}
+
 .project-actions {
     display: flex;
-    justify-content: flex-end;
-    gap: 1.15rem;
-    margin-top: auto;
-    padding: 0.7rem 1.15rem 0.8rem;
-    background: var(--project-body);
+    flex-wrap: wrap;
+    gap: 0.85rem;
 }
 
 .project-actions a,
@@ -1013,7 +1078,7 @@ main {
     align-items: center;
     gap: 0.4rem;
     color: var(--fg);
-    font-size: 0.875rem;
+    font-size: 0.8125rem;
 }
 
 .project-actions a:hover,
@@ -1579,6 +1644,7 @@ main {
     .hover-card,
     .menu-panel,
     .project-item,
+    .project-card,
     .project-image {
         animation: none;
         transition: none;

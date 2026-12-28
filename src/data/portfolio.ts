@@ -127,7 +127,8 @@ export type Project = {
     description: string;
     stack: string[];
     images: string[];
-    code: string;
+    imageLabels: string[];
+    code?: string;
     demo?: string;
 };
 
@@ -140,6 +141,7 @@ export const PROJECTS: Project[] = [
         description: "Family expense tracking with budgets, receipts, roles, and spending analytics.",
         stack: ["React", "TypeScript", "Tailwind", "Supabase"],
         images: preview("expense"),
+        imageLabels: ["Savings", "Growth", "Chart", "Analytics"],
         code: "https://github.com/SagorIslamOfficial/expenses-management",
     },
     {
@@ -147,6 +149,7 @@ export const PROJECTS: Project[] = [
         description: "Order management for customers, products, shops, and payments.",
         stack: ["Laravel", "Inertia", "React", "MySQL"],
         images: preview("crm"),
+        imageLabels: ["Warehouse", "Storage", "Dashboard", "Office"],
         code: "https://github.com/SagorIslamOfficial/crm",
     },
     {
@@ -154,6 +157,7 @@ export const PROJECTS: Project[] = [
         description: "Repository line counts, language breakdown, history, and comparison.",
         stack: ["JavaScript", "Chrome", "GitHub API"],
         images: preview("scope"),
+        imageLabels: ["Code", "Markup", "Python", "Matrix"],
         code: "https://github.com/SagorIslamOfficial/github-line-scope-chrome-extension",
     },
     {
@@ -161,6 +165,7 @@ export const PROJECTS: Project[] = [
         description: "Capture, annotate, and export screenshots from the browser.",
         stack: ["TypeScript", "Canvas", "Chrome"],
         images: preview("snapshot"),
+        imageLabels: ["Camera", "Editor", "Workspace", "Desk"],
         code: "https://github.com/SagorIslamOfficial/snap-shot-x",
     },
     {
@@ -168,6 +173,7 @@ export const PROJECTS: Project[] = [
         description: "Chrome extension that suspends inactive tabs to save memory and battery.",
         stack: ["JavaScript", "Chrome"],
         images: preview("suspender"),
+        imageLabels: ["Desk", "Laptop", "Workspace", "Servers"],
         code: "https://github.com/SagorIslamOfficial/tab-suspender",
     },
     {
@@ -175,6 +181,7 @@ export const PROJECTS: Project[] = [
         description: "Vue task app with login, priorities, due dates, and a Laravel API.",
         stack: ["Vue", "TypeScript", "Laravel", "Tailwind"],
         images: preview("tasks"),
+        imageLabels: ["Calendar", "Resume", "Laptop", "Code"],
         code: "https://github.com/SagorIslamOfficial/task-frontend-spa",
     },
     {
@@ -182,6 +189,7 @@ export const PROJECTS: Project[] = [
         description: "Prayer times page that detects location, date, and the next reminder.",
         stack: ["JavaScript", "HTML", "CSS"],
         images: preview("prayer"),
+        imageLabels: ["Mosque", "Quran", "Hourglass", "Calendar"],
         code: "https://github.com/SagorIslamOfficial/prayer-times",
         demo: "https://sagorislamofficial.github.io/prayer-times/",
     },
@@ -190,10 +198,11 @@ export const PROJECTS: Project[] = [
         description: "Personal portfolio website with projects, experience, and contact.",
         stack: ["React", "TypeScript", "Vite", "Tailwind"],
         images: preview("portfolio"),
+        imageLabels: ["Homepage", "Workspace", "Editor", "Code"],
         code: "https://github.com/SagorIslamOfficial/personal",
         demo: "https://sagorislam.dev",
     },
 ];
 
-export const VISIBLE_PROJECTS = 3;
+export const VISIBLE_PROJECTS = 4;
 export const VISIBLE_JOBS = 2;
