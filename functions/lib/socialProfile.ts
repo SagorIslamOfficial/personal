@@ -36,6 +36,40 @@ const PROFILES: Record<SocialNetwork, string> = {
     facebook: "SagorIslamOfficial",
 };
 
+const FALLBACK_AVATAR = "https://sagorislam.dev/assets/images/avatar.jpg";
+
+function fallbackProfile(network: Exclude<SocialNetwork, "facebook">): SocialProfile {
+    if (network === "x") {
+        return {
+            network: "x",
+            name: "Sagor Islam",
+            handle: `@${PROFILES.x}`,
+            bio: "Full-Stack & AI Dev. Laravel, React & WordPress plugins.",
+            location: "Dhaka, Bangladesh",
+            avatar: FALLBACK_AVATAR,
+            cover: "",
+            url: `https://x.com/${PROFILES.x}`,
+            following: null,
+            followers: null,
+            posts: null,
+            verified: false,
+        };
+    }
+    return {
+        network: "linkedin",
+        name: "Muhammad Alamin Islam",
+        location: "Dhaka, Bangladesh",
+        followers: "",
+        connections: "500+ connections",
+        about: "Full-Stack Developer and AI-powered product builder from Bangladesh.",
+        company: "bPlugins",
+        school: "Stamford University Bangladesh",
+        avatar: FALLBACK_AVATAR,
+        cover: "",
+        url: `https://www.linkedin.com/in/${PROFILES.linkedin}`,
+    };
+}
+
 const BN_DIGITS: Record<string, string> = {
     "০": "0",
     "১": "1",
@@ -128,53 +162,57 @@ function firstMatch(html: string, pattern: RegExp) {
 }
 
 async function fetchX(): Promise<SocialProfile> {
-    const response = await fetch(`https://api.fxtwitter.com/${PROFILES.x}`, {
-        headers: { Accept: "application/json", "User-Agent": "Mozilla/5.0" },
-        signal: AbortSignal.timeout(8000),
-    });
-    const payload = (await response.json().catch(() => null)) as {
-        code?: number;
-        message?: string;
-        user?: {
-            screen_name?: string;
-            name?: string;
-            description?: string;
-            location?: string;
-            website?: { display_url?: string; url?: string };
-            joined?: string;
-            following?: number;
-            followers?: number;
-            tweets?: number;
-            verification?: { verified?: boolean };
-            avatar_url?: string;
-            banner_url?: string;
-            url?: string;
+    try {
+        const response = await fetch(`https://api.fxtwitter.com/${PROFILES.x}`, {
+            headers: { Accept: "application/json", "User-Agent": "Mozilla/5.0" },
+            signal: AbortSignal.timeout(5000),
+        });
+        const payload = (await response.json().catch(() => null)) as {
+            code?: number;
+            message?: string;
+            user?: {
+                screen_name?: string;
+                name?: string;
+                description?: string;
+                location?: string;
+                website?: { display_url?: string; url?: string };
+                joined?: string;
+                following?: number;
+                followers?: number;
+                tweets?: number;
+                verification?: { verified?: boolean };
+                avatar_url?: string;
+                banner_url?: string;
+                url?: string;
+            };
+        } | null;
+        if (!response.ok || !payload || payload.code !== 200 || !payload.user?.screen_name) {
+            const detail = payload?.message || `HTTP ${response.status}`;
+            throw new Error(`X fetch failed (${detail})`);
+        }
+        const user = payload.user;
+        const avatar = String(user.avatar_url || "").replace("_normal.", "_400x400.");
+        const banner = user.banner_url ? `${user.banner_url}/1500x500` : "";
+        return {
+            network: "x",
+            name: user.name || "",
+            handle: `@${user.screen_name}`,
+            bio: user.description || "",
+            location: user.location || "",
+            website: user.website?.display_url || "",
+            websiteUrl: user.website?.url || "",
+            joined: joinedLabel(user.joined || ""),
+            following: user.following ?? null,
+            followers: user.followers ?? null,
+            posts: user.tweets ?? null,
+            verified: Boolean(user.verification?.verified),
+            avatar,
+            cover: banner,
+            url: user.url || `https://x.com/${PROFILES.x}`,
         };
-    } | null;
-    if (!response.ok || !payload || payload.code !== 200 || !payload.user?.screen_name) {
-        const detail = payload?.message || `HTTP ${response.status}`;
-        throw new Error(`X fetch failed (${detail})`);
+    } catch {
+        return fallbackProfile("x");
     }
-    const user = payload.user;
-    const avatar = String(user.avatar_url || "").replace("_normal.", "_400x400.");
-    const banner = user.banner_url ? `${user.banner_url}/1500x500` : "";
-    return {
-        network: "x",
-        name: user.name || "",
-        handle: `@${user.screen_name}`,
-        bio: user.description || "",
-        location: user.location || "",
-        website: user.website?.display_url || "",
-        websiteUrl: user.website?.url || "",
-        joined: joinedLabel(user.joined || ""),
-        following: user.following ?? null,
-        followers: user.followers ?? null,
-        posts: user.tweets ?? null,
-        verified: Boolean(user.verification?.verified),
-        avatar,
-        cover: banner,
-        url: user.url || `https://x.com/${PROFILES.x}`,
-    };
 }
 
 function linkedInHead(html: string) {
@@ -216,31 +254,35 @@ function linkedInDetails(description: string) {
 }
 
 async function fetchLinkedIn(): Promise<SocialProfile> {
-    const html = await fetchText(`https://www.linkedin.com/in/${PROFILES.linkedin}`, {
-        "User-Agent": "facebookexternalhit/1.1",
-        Accept: "text/html",
-        "Accept-Language": "en-US,en;q=0.9",
-    });
-    const head = linkedInHead(html);
-    const title = meta(head, "og:title");
-    const name = title.replace(/\s*[\|\-–].*$/u, "").trim() || "Muhammad Alamin Islam";
-    const description = meta(head, "og:description");
-    const details = linkedInDetails(description);
-    const avatar = meta(head, "og:image");
-    if (!name && !avatar) throw new Error("LinkedIn profile missing");
-    return {
-        network: "linkedin",
-        name,
-        location: details.location,
-        followers: details.followers || "",
-        connections: details.connections || "",
-        about: details.about,
-        company: details.company,
-        school: details.school,
-        avatar,
-        cover: "",
-        url: `https://www.linkedin.com/in/${PROFILES.linkedin}`,
-    };
+    try {
+        const html = await fetchText(`https://www.linkedin.com/in/${PROFILES.linkedin}`, {
+            "User-Agent": "facebookexternalhit/1.1",
+            Accept: "text/html",
+            "Accept-Language": "en-US,en;q=0.9",
+        });
+        const head = linkedInHead(html);
+        const title = meta(head, "og:title");
+        const name = title.replace(/\s*[|\-–].*$/, "").trim() || "Muhammad Alamin Islam";
+        const description = meta(head, "og:description");
+        const details = linkedInDetails(description);
+        const avatar = meta(head, "og:image");
+        if (!name && !avatar) throw new Error("LinkedIn profile missing");
+        return {
+            network: "linkedin",
+            name,
+            location: details.location,
+            followers: details.followers || "",
+            connections: details.connections || "",
+            about: details.about,
+            company: details.company,
+            school: details.school,
+            avatar: avatar || FALLBACK_AVATAR,
+            cover: "",
+            url: `https://www.linkedin.com/in/${PROFILES.linkedin}`,
+        };
+    } catch {
+        return fallbackProfile("linkedin");
+    }
 }
 
 function parseFacebook(html: string): SocialProfile {
