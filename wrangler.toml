@@ -1,4 +1,4 @@
-name = "sagorislam.dev"
+name = "personal-website"
 compatibility_date = "2024-09-23"
 pages_build_output_dir = "dist"
 
@@ -9,4 +9,3 @@ CONTACT_FROM_NAME = "sagorislam.dev"
 
 [[send_email]]
 name = "EMAIL"
-allowed_sender_addresses = ["me@sagorislam.dev"]
