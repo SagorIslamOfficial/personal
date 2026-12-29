@@ -1,12 +1,18 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { SITE, SOCIAL_URL_BY_KIND, SOCIALS, type SocialKind } from "../data/portfolio";
 import { copyText } from "../lib/clipboard";
 import { loadContributions, type ContributionData } from "../lib/contributions";
 import { hasSocialProfile, loadSocialProfile, type SocialProfile } from "../lib/social";
-import { ContactPopup, type ContactPopupHandle } from "./ContactPopup";
+import type { ContactPopupHandle } from "./ContactPopup";
 import { ExternalLink } from "./ExternalLink";
 import { ResumeIcon, SocialIcon } from "./icons";
-import { SocialCardBody } from "./SocialHoverCard";
+
+const ContactPopup = lazy(() =>
+    import("./ContactPopup").then((mod) => ({ default: mod.ContactPopup })),
+);
+const SocialCardBody = lazy(() =>
+    import("./SocialHoverCard").then((mod) => ({ default: mod.SocialCardBody })),
+);
 
 function isFocusVisible(target: EventTarget | null): boolean {
     if (!(target instanceof Element)) return false;
@@ -24,6 +30,7 @@ export default function Hero() {
     const socialsRef = useRef<HTMLDivElement>(null);
     const cardRef = useRef<HTMLDivElement>(null);
     const [copied, setCopied] = useState(false);
+    const [contactLoaded, setContactLoaded] = useState(false);
     const [contactOpen, setContactOpen] = useState(false);
     const [cardKind, setCardKind] = useState<SocialKind | null>(null);
     const [cardError, setCardError] = useState(false);
@@ -56,7 +63,10 @@ export default function Hero() {
         copyTimer.current = window.setTimeout(() => setCopied(false), 3000);
     };
 
-    const openContact = () => contactRef.current?.open();
+    const openContact = () => {
+        if (!contactLoaded) setContactLoaded(true);
+        contactRef.current?.open();
+    };
 
     const placeCard = (link: HTMLElement, instant: boolean) => {
         const card = cardRef.current;
@@ -204,12 +214,17 @@ export default function Hero() {
                     <span className="sr-only" role="status" aria-live="polite">
                         {copied ? "Email copied to clipboard" : ""}
                     </span>
-                    <ContactPopup
-                        ref={contactRef}
-                        emailWrapRef={emailWrap}
-                        copyBtnRef={copyBtnRef}
-                        onOpenChange={setContactOpen}
-                    />
+                    {contactLoaded ? (
+                        <Suspense fallback={null}>
+                            <ContactPopup
+                                ref={contactRef}
+                                emailWrapRef={emailWrap}
+                                copyBtnRef={copyBtnRef}
+                                defaultOpen
+                                onOpenChange={setContactOpen}
+                            />
+                        </Suspense>
+                    ) : null}
                 </div>
                 <div
                     className="socials"
@@ -255,11 +270,13 @@ export default function Hero() {
                                     </ExternalLink>
                                 </div>
                             ) : cardKind ? (
-                                <SocialCardBody
-                                    kind={cardKind}
-                                    profile={cardKind === "github" ? null : profiles[cardKind] || null}
-                                    contributions={contributions}
-                                />
+                                <Suspense fallback={null}>
+                                    <SocialCardBody
+                                        kind={cardKind}
+                                        profile={cardKind === "github" ? null : profiles[cardKind] || null}
+                                        contributions={contributions}
+                                    />
+                                </Suspense>
                             ) : null}
                         </div>
                     </div>

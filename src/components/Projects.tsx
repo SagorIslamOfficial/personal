@@ -1,14 +1,17 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { PROJECTS, VISIBLE_PROJECTS, type Project } from "../data/portfolio";
 import { prefersReducedMotion } from "../lib/motion";
 import { useExpandableList } from "../lib/useExpandableList";
 import { ExternalLink } from "./ExternalLink";
 import { GalleryNotch } from "./GalleryNotch";
 import { CloseIcon, DemoMark, GithubMark, ProjectsIcon } from "./icons";
-import { ProjectModal } from "./ProjectModal";
 import { Section } from "./Section";
 import { SeeMoreButton } from "./SeeMoreButton";
 import { wrapIndex } from "../lib/wrapIndex";
+
+const ProjectModal = lazy(() =>
+    import("./ProjectModal").then((mod) => ({ default: mod.ProjectModal })),
+);
 
 function ProjectCard({
     project,
@@ -173,13 +176,15 @@ export default function Projects() {
                 />
             ) : null}
             {selectedProject && selectedIndex !== null ? (
-                <ProjectModal
-                    project={selectedProject}
-                    projectIndex={selectedIndex}
-                    totalProjects={PROJECTS.length}
-                    onClose={() => setSelectedIndex(null)}
-                    onStepProject={stepProject}
-                />
+                <Suspense fallback={null}>
+                    <ProjectModal
+                        project={selectedProject}
+                        projectIndex={selectedIndex}
+                        totalProjects={PROJECTS.length}
+                        onClose={() => setSelectedIndex(null)}
+                        onStepProject={stepProject}
+                    />
+                </Suspense>
             ) : null}
         </Section>
     );

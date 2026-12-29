@@ -34,17 +34,19 @@ export function ContactPopup({
     ref,
     emailWrapRef,
     copyBtnRef,
+    defaultOpen = false,
     onOpenChange,
 }: {
     ref: Ref<ContactPopupHandle>;
     emailWrapRef: RefObject<HTMLDivElement | null>;
     copyBtnRef: RefObject<HTMLButtonElement | null>;
+    defaultOpen?: boolean;
     onOpenChange: (open: boolean) => void;
 }) {
     const previousFocusRef = useRef<HTMLElement | null>(null);
     const sentRef = useRef<HTMLParagraphElement>(null);
     const closeTimer = useRef(0);
-    const [open, setOpen] = useState(false);
+    const [open, setOpen] = useState(defaultOpen);
     const [leaving, setLeaving] = useState(false);
     const [below, setBelow] = useState(false);
     const [form, setForm] = useState(EMPTY_FORM);
@@ -57,6 +59,15 @@ export function ContactPopup({
     useEffect(() => {
         if (isSent && open) sentRef.current?.focus();
     }, [isSent, open]);
+
+    useEffect(() => {
+        if (!defaultOpen) return;
+        const rect = emailWrapRef.current?.getBoundingClientRect();
+        setBelow(Boolean(rect && rect.top - 120 < 320));
+        onOpenChange(true);
+        // Run once on lazy mount when opened from initial user intent
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
 
     useEffect(() => {
         return () => {
