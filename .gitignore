@@ -29,3 +29,4 @@ dist/
 # Cloudflare Wrangler #
 .wrangler/
 .dev.vars
+_worker.bundle
