@@ -5,6 +5,7 @@ import Experience from "./components/Experience";
 import Footer from "./components/Footer";
 import Hero from "./components/Hero";
 import Menu from "./components/Menu";
+import OpenSource from "./components/OpenSource";
 import Projects from "./components/Projects";
 import Stack from "./components/Stack";
 
@@ -20,6 +21,8 @@ export function App() {
                 <Hero />
                 <hr className="wave" aria-hidden="true" />
                 <Experience />
+                <hr className="wave" aria-hidden="true" />
+                <OpenSource />
                 <hr className="wave" aria-hidden="true" />
                 <Projects />
                 <hr className="wave" aria-hidden="true" />

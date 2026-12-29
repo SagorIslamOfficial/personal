@@ -38,6 +38,17 @@ export function ExperienceIcon() {
     );
 }
 
+export function OpenSourceIcon() {
+    return (
+        <Icon>
+            <path
+                {...stroke}
+                d="M6 3v12m0 0a3 3 0 1 0 3 3m-3-3a3 3 0 0 1 3 3m9-12v6a3 3 0 0 1-3 3H9m9-9a3 3 0 1 0-3-3m3 3a3 3 0 0 1-3-3"
+            />
+        </Icon>
+    );
+}
+
 export function ProjectsIcon() {
     return (
         <Icon>

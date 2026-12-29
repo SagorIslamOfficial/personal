@@ -208,5 +208,50 @@ export const PROJECTS: Project[] = [
     },
 ];
 
+export type Contribution = {
+    repo: string;
+    prNumber: number;
+    url: string;
+    title: string;
+    description: string;
+    status: "Merged" | "Open";
+    date: string;
+    stack: StackItem[];
+};
+
+export const CONTRIBUTIONS: Contribution[] = [
+    {
+        repo: "laravel/pail",
+        prNumber: 67,
+        url: "https://github.com/laravel/pail/pull/67",
+        title: "Prevent Pail from crashing on malformed JSON log lines",
+        description: "Handled malformed JSON during concurrent log writes to avoid uncaught JsonException crashes.",
+        status: "Merged",
+        date: "Apr 2026",
+        stack: chips("Laravel", "PHP"),
+    },
+    {
+        repo: "laravel/docs",
+        prNumber: 11134,
+        url: "https://github.com/laravel/docs/pull/11134",
+        title: "Add Laravel 13.x to Boost support tables",
+        description: "Updated the AI Guidelines and Documentation API tables to include Laravel 13.x.",
+        status: "Merged",
+        date: "Mar 2026",
+        stack: chips("Laravel"),
+    },
+    {
+        repo: "JetBrains/swot",
+        prNumber: 26587,
+        url: "https://github.com/JetBrains/swot/pull/26587",
+        title: "Add Stamford University Bangladesh",
+        description: "Added @stamforduniversity.edu.bd academic email domain verification.",
+        status: "Merged",
+        date: "Jan 2025",
+        stack: [],
+    },
+];
+
 export const VISIBLE_PROJECTS = 4;
 export const VISIBLE_JOBS = 2;
+export const VISIBLE_CONTRIBUTIONS = 4;

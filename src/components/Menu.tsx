@@ -6,6 +6,7 @@ import {
     ExperienceIcon,
     HomeIcon,
     LightIcon,
+    OpenSourceIcon,
     ProjectsIcon,
     StackIcon,
     SystemIcon,
@@ -14,8 +15,9 @@ import {
 const SECTIONS = [
     { id: "hero", label: "Home", shortcut: "1", icon: <HomeIcon /> },
     { id: "experience", label: "Experience", shortcut: "2", icon: <ExperienceIcon /> },
-    { id: "projects", label: "Projects", shortcut: "3", icon: <ProjectsIcon /> },
-    { id: "stack", label: "Stack", shortcut: "4", icon: <StackIcon /> },
+    { id: "open-source", label: "Open Source", shortcut: "3", icon: <OpenSourceIcon /> },
+    { id: "projects", label: "Projects", shortcut: "4", icon: <ProjectsIcon /> },
+    { id: "stack", label: "Stack", shortcut: "5", icon: <StackIcon /> },
 ];
 
 const THEMES: { id: Theme; label: string; shortcut: string; icon: ReactNode }[] = [
