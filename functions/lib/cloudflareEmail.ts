@@ -26,17 +26,13 @@ function toRestAddress(value: string | EmailAddress): ApiAddress {
     return value.email;
 }
 
-function toRestRecipients(value: string | EmailAddress): ApiAddress[] {
-    return [toRestAddress(value)];
-}
-
 export async function sendViaCloudflareRest(
     accountId: string,
     apiToken: string,
     message: OutboundEmail,
 ): Promise<{ messageId?: string }> {
     const response = await fetch(
-        `https://api.cloudflare.com/client/v4/accounts/${accountId}/email/sending/send`,
+        `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(accountId)}/email/sending/send`,
         {
             method: "POST",
             headers: {
@@ -44,7 +40,7 @@ export async function sendViaCloudflareRest(
                 "Content-Type": "application/json",
             },
             body: JSON.stringify({
-                to: toRestRecipients(message.to),
+                to: [toRestAddress(message.to)],
                 from: toRestAddress(message.from),
                 subject: message.subject,
                 html: message.html,

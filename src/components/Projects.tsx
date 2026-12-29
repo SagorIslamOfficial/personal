@@ -1,24 +1,13 @@
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { PROJECTS, VISIBLE_PROJECTS, type Project } from "../data/portfolio";
-import { DemoMark, GithubMark, ProjectsIcon } from "./icons";
+import { useExpandableList } from "../lib/useExpandableList";
+import { ExternalLink } from "./ExternalLink";
+import { ArrowIcon, DemoMark, GithubMark, ProjectsIcon } from "./icons";
+import { Section } from "./Section";
+import { SeeMoreButton } from "./SeeMoreButton";
 
 function wrapIndex(index: number, total: number) {
     return ((index % total) + total) % total;
-}
-
-function ArrowIcon({ dir }: { dir: "prev" | "next" }) {
-    return (
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path
-                d={dir === "prev" ? "M15 6 9 12l6 6" : "M9 6l6 6-6 6"}
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-            />
-        </svg>
-    );
 }
 
 function GalleryNotch({
@@ -84,21 +73,16 @@ function ProjectCard({ project }: { project: Project }) {
                         <div className="project-foot">
                             <div className="project-actions">
                                 {project.code?.trim() ? (
-                                    <a href={project.code} target="_blank" rel="noopener noreferrer">
+                                    <ExternalLink href={project.code}>
                                         Code
                                         <GithubMark />
-                                    </a>
+                                    </ExternalLink>
                                 ) : null}
                                 {project.demo?.trim() ? (
-                                    <a
-                                        className="project-demo"
-                                        href={project.demo}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                    >
+                                    <ExternalLink className="project-demo" href={project.demo}>
                                         Live Demo
                                         <DemoMark />
-                                    </a>
+                                    </ExternalLink>
                                 ) : null}
                             </div>
                         </div>
@@ -110,43 +94,22 @@ function ProjectCard({ project }: { project: Project }) {
 }
 
 export default function Projects() {
-    const sectionRef = useRef<HTMLElement>(null);
-    const [shown, setShown] = useState(VISIBLE_PROJECTS);
-    const visible = PROJECTS.slice(0, shown);
-    const hasMore = shown < PROJECTS.length;
-    const canCollapse = shown > VISIBLE_PROJECTS;
-
-    const showMore = () => {
-        setShown((current) => Math.min(current + VISIBLE_PROJECTS, PROJECTS.length));
-    };
-
-    const showLess = () => {
-        setShown(VISIBLE_PROJECTS);
-        const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        sectionRef.current?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
-    };
+    const { sectionRef, visible, hasMore, canCollapse, toggle } = useExpandableList(PROJECTS, VISIBLE_PROJECTS);
 
     return (
-        <section id="projects" className="section" ref={sectionRef}>
-            <div className="section-title">
-                <ProjectsIcon />
-                <h2>Projects</h2>
-            </div>
+        <Section id="projects" title="Projects" icon={<ProjectsIcon />} ref={sectionRef}>
             <ul className="project-grid">
                 {visible.map((project) => (
                     <ProjectCard key={project.title} project={project} />
                 ))}
             </ul>
             {PROJECTS.length > VISIBLE_PROJECTS ? (
-                <button
-                    className="see-more"
-                    type="button"
-                    aria-expanded={canCollapse}
-                    onClick={hasMore ? showMore : showLess}
-                >
-                    {hasMore ? "See more" : "See less"}
-                </button>
+                <SeeMoreButton
+                    expanded={canCollapse}
+                    label={hasMore ? "See more" : "See less"}
+                    onClick={toggle}
+                />
             ) : null}
-        </section>
+        </Section>
     );
 }

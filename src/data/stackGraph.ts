@@ -1,4 +1,4 @@
-import { PROJECTS, STACK, type StackItem } from "./portfolio";
+import { PROJECTS, type StackName } from "./portfolio";
 
 export type StackGroup = "php" | "js" | "css" | "bridge" | "data" | "ops" | "tool";
 export type EdgeKind = "hierarchy" | "bridge";
@@ -6,9 +6,9 @@ export type EdgeTier = "primary" | "secondary";
 export type NodeRole = "focus" | "parent" | "related" | "sibling";
 
 export type StackNodeMeta = {
-    name: string;
+    name: StackName;
     group: StackGroup;
-    parent?: string;
+    parent?: StackName;
     isHub?: boolean;
     accent: string;
     role: string;
@@ -16,8 +16,8 @@ export type StackNodeMeta = {
 };
 
 export type StackEdge = {
-    from: string;
-    to: string;
+    from: StackName;
+    to: StackName;
     kind: EdgeKind;
 };
 
@@ -226,32 +226,28 @@ export const STACK_EDGES: StackEdge[] = [
     { from: "Inertia", to: "React", kind: "bridge" },
 ];
 
-export const STACK_ITEM_BY_NAME: Record<string, StackItem> = Object.fromEntries(
-    STACK.map((item) => [item.name, item]),
-);
-
 export const STACK_META_BY_NAME: Record<string, StackNodeMeta> = Object.fromEntries(
     STACK_NODES.map((node) => [node.name, node]),
 );
 
-export function getRelationshipGroup(activeName: string): {
+export function getRelationshipGroup(activeName: StackName): {
     roles: Record<string, NodeRole>;
     edges: ActiveEdge[];
-    parent?: string;
+    parent?: StackName;
     projects: string[];
 } {
     const meta = STACK_META_BY_NAME[activeName];
     const roles: Record<string, NodeRole> = { [activeName]: "focus" };
     const edgeMap = new Map<string, ActiveEdge>();
 
-    const setEdge = (from: string, to: string, kind: EdgeKind, tier: EdgeTier) => {
+    const setEdge = (from: StackName, to: StackName, kind: EdgeKind, tier: EdgeTier) => {
         const key = `${from}->${to}`;
         const existing = edgeMap.get(key);
         if (existing?.tier === "primary") return;
         edgeMap.set(key, { from, to, kind, tier });
     };
 
-    const setRole = (name: string, role: NodeRole) => {
+    const setRole = (name: StackName, role: NodeRole) => {
         const current = roles[name];
         if (current === "focus" || current === "parent") return;
         roles[name] = role;
@@ -266,39 +262,31 @@ export function getRelationshipGroup(activeName: string): {
             if (edge.kind === "hierarchy" && edge.from === parent && edge.to !== activeName) {
                 setRole(edge.to, "sibling");
                 setEdge(parent, edge.to, "hierarchy", "secondary");
-            }
-        }
-        for (const edge of STACK_EDGES) {
-            if (edge.kind === "hierarchy") continue;
-            if (edge.from === activeName || edge.to === activeName) {
+            } else if (edge.kind !== "hierarchy" && (edge.from === activeName || edge.to === activeName)) {
                 const peer = edge.from === activeName ? edge.to : edge.from;
                 setRole(peer, "sibling");
                 setEdge(activeName, peer, edge.kind, "secondary");
             }
         }
-    } else if (meta?.isHub) {
+    } else if (meta?.isHub || meta?.group === "bridge") {
         for (const edge of STACK_EDGES) {
-            if (edge.kind === "hierarchy" && edge.from === activeName) {
+            if (meta.isHub && edge.kind === "hierarchy" && edge.from === activeName) {
                 setRole(edge.to, "related");
                 setEdge(activeName, edge.to, "hierarchy", "primary");
-            }
-        }
-    } else if (meta?.group === "bridge") {
-        const peers: string[] = [];
-        for (const edge of STACK_EDGES) {
-            if (edge.kind === "hierarchy") continue;
-            if (edge.from === activeName || edge.to === activeName) {
+            } else if (
+                meta.group === "bridge" &&
+                edge.kind !== "hierarchy" &&
+                (edge.from === activeName || edge.to === activeName)
+            ) {
                 const peer = edge.from === activeName ? edge.to : edge.from;
                 setRole(peer, "related");
                 setEdge(activeName, peer, edge.kind, "primary");
-                peers.push(peer);
+                const peerParent = STACK_META_BY_NAME[peer]?.parent;
+                if (peerParent) {
+                    setRole(peerParent, "sibling");
+                    setEdge(peer, peerParent, "hierarchy", "secondary");
+                }
             }
-        }
-        for (const peer of peers) {
-            const peerParent = STACK_META_BY_NAME[peer]?.parent;
-            if (!peerParent) continue;
-            setRole(peerParent, "sibling");
-            setEdge(peer, peerParent, "hierarchy", "secondary");
         }
     }
 

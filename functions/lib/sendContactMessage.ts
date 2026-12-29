@@ -4,6 +4,7 @@ import {
     type OutboundEmail,
     type SendEmailBinding,
 } from "./cloudflareEmail.ts";
+import { SITE_DEFAULTS, jsonResponse } from "./http.ts";
 
 export const MAX_BODY_BYTES = 32 * 1024;
 
@@ -42,7 +43,10 @@ const MAX_LENGTHS = {
 
 const HEADER_BREAK_PATTERN = /[\r\n]/;
 const EMAIL_PATTERN = /^[^\s@?#&%<>"']+@[^\s@?#&%<>"']+\.[^\s@?#&%<>"']+$/;
-const ALLOWED_ORIGIN_HOSTS = new Set(["sagorislam.dev", "www.sagorislam.dev"]);
+const ERR_FORBIDDEN_ORIGIN = "Forbidden origin";
+const ERR_BODY_TOO_LARGE = "Request body too large";
+const ERR_INVALID_JSON = "Invalid JSON body";
+const SENT_MESSAGE = "Email sent successfully";
 const RATE_LIMIT_MAX = 5;
 const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000;
 const rateLimits = new Map<string, number[]>();
@@ -62,12 +66,12 @@ export function isAllowedContactRequest(headers: {
         try {
             const parsed = new URL(origin);
             const sameHost = Boolean(headers.host && parsed.host === headers.host.trim());
-            const allowedHost = ALLOWED_ORIGIN_HOSTS.has(parsed.hostname);
+            const allowedHost = SITE_DEFAULTS.allowedHosts.has(parsed.hostname);
             if (!sameHost && !allowedHost) {
-                return { ok: false, status: 403, error: "Forbidden origin" };
+                return { ok: false, status: 403, error: ERR_FORBIDDEN_ORIGIN };
             }
         } catch {
-            return { ok: false, status: 403, error: "Forbidden origin" };
+            return { ok: false, status: 403, error: ERR_FORBIDDEN_ORIGIN };
         }
     }
 
@@ -80,7 +84,7 @@ export async function readLimitedJson(
 ): Promise<{ ok: true; data: unknown } | { ok: false; status: number; error: string }> {
     const declaredLength = Number(request.headers.get("Content-Length") || "");
     if (Number.isFinite(declaredLength) && declaredLength > maxBytes) {
-        return { ok: false, status: 413, error: "Request body too large" };
+        return { ok: false, status: 413, error: ERR_BODY_TOO_LARGE };
     }
 
     let text: string;
@@ -96,7 +100,7 @@ export async function readLimitedJson(
                 total += value.byteLength;
                 if (total > maxBytes) {
                     await reader.cancel();
-                    return { ok: false, status: 413, error: "Request body too large" };
+                    return { ok: false, status: 413, error: ERR_BODY_TOO_LARGE };
                 }
                 parts.push(decoder.decode(value, { stream: true }));
             }
@@ -108,18 +112,18 @@ export async function readLimitedJson(
     } else {
         text = await request.text();
         if (new TextEncoder().encode(text).byteLength > maxBytes) {
-            return { ok: false, status: 413, error: "Request body too large" };
+            return { ok: false, status: 413, error: ERR_BODY_TOO_LARGE };
         }
     }
 
     if (!text.trim()) {
-        return { ok: false, status: 400, error: "Invalid JSON body" };
+        return { ok: false, status: 400, error: ERR_INVALID_JSON };
     }
 
     try {
         return { ok: true, data: JSON.parse(text) as unknown };
     } catch {
-        return { ok: false, status: 400, error: "Invalid JSON body" };
+        return { ok: false, status: 400, error: ERR_INVALID_JSON };
     }
 }
 
@@ -222,20 +226,16 @@ export async function sendContactMessage(
     }
 
     if (website) {
-        return { ok: true, message: "Email sent successfully" };
+        return { ok: true, message: SENT_MESSAGE };
     }
 
     if (isRateLimited(options?.clientIp)) {
         return { ok: false, status: 429, error: "Too many requests. Please try again later." };
     }
 
-    const toEmail = (env.CONTACT_EMAIL || "me@sagorislam.dev").trim();
-    const fromEmail = (env.CONTACT_FROM || "me@sagorislam.dev").trim();
-    const fromName = (env.CONTACT_FROM_NAME || "sagorislam.dev").trim();
-
-    if (!env.EMAIL && !(env.CLOUDFLARE_ACCOUNT_ID?.trim() && env.CLOUDFLARE_API_TOKEN?.trim())) {
-        return { ok: false, status: 500, error: "Server configuration error" };
-    }
+    const toEmail = (env.CONTACT_EMAIL || SITE_DEFAULTS.email).trim();
+    const fromEmail = (env.CONTACT_FROM || SITE_DEFAULTS.email).trim();
+    const fromName = (env.CONTACT_FROM_NAME || SITE_DEFAULTS.domain).trim();
 
     const emailData = { name, email, subject, message };
     let htmlEmail: string;
@@ -267,22 +267,16 @@ export async function sendContactMessage(
         return { ok: false, status: 500, error: "Failed to send email" };
     }
 
-    return { ok: true, message: "Email sent successfully" };
+    return { ok: true, message: SENT_MESSAGE };
 }
 
 export function contactResultToResponse(result: ContactResult): Response {
     if (result.ok) {
-        return new Response(JSON.stringify({ success: true, message: result.message }), {
-            status: 200,
-            headers: { "Content-Type": "application/json" },
-        });
+        return jsonResponse({ success: true, message: result.message }, 200);
     }
 
     const body: { error: string; details?: string } = { error: result.error };
     if (result.details) body.details = result.details;
 
-    return new Response(JSON.stringify(body), {
-        status: result.status,
-        headers: { "Content-Type": "application/json" },
-    });
+    return jsonResponse(body, result.status);
 }

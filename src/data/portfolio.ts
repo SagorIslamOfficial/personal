@@ -5,16 +5,21 @@ export const SITE = {
     resume: "https://drive.google.com/file/d/1nk0RAyqHqZMAqXlD8yzc_Hl_59s4iBxm/view?usp=sharing",
     github: "https://github.com/SagorIslamOfficial",
     githubUser: "SagorIslamOfficial",
+    erpDemo: "https://platinumys-erp.sagorislam.dev/",
 } as const;
 
 export type SocialKind = "github" | "linkedin" | "facebook" | "x";
 
-export const SOCIALS: { kind: SocialKind; href: string; label: string }[] = [
+export const SOCIALS = [
     { kind: "github", href: SITE.github, label: "GitHub" },
     { kind: "linkedin", href: "https://www.linkedin.com/in/sagorislamofficial", label: "LinkedIn" },
     { kind: "facebook", href: "https://www.facebook.com/SagorIslamOfficial", label: "Facebook" },
     { kind: "x", href: "https://x.com/DevSagorIslam", label: "X" },
-];
+] as const satisfies readonly { kind: SocialKind; href: string; label: string }[];
+
+export const SOCIAL_URL_BY_KIND = Object.fromEntries(
+    SOCIALS.map((social) => [social.kind, social.href]),
+) as Record<SocialKind, string>;
 
 export type StackItem = {
     name: string;
@@ -22,7 +27,7 @@ export type StackItem = {
     icon: string;
 };
 
-export const STACK: StackItem[] = [
+export const STACK = [
     { name: "Laravel", href: "https://laravel.com/", icon: "/assets/icons/laravel.svg" },
     { name: "PHP", href: "https://www.php.net/", icon: "/assets/icons/php.svg" },
     { name: "WordPress", href: "https://wordpress.org/", icon: "/assets/icons/wordpress.svg" },
@@ -47,16 +52,16 @@ export const STACK: StackItem[] = [
     { name: "DevOps", href: "https://aws.amazon.com/devops/what-is-devops/", icon: "/assets/icons/devops.svg" },
     { name: "Git", href: "https://git-scm.com/", icon: "/assets/icons/git.svg" },
     { name: "Figma", href: "https://www.figma.com/", icon: "/assets/icons/figma.svg" },
-];
+] as const satisfies readonly StackItem[];
 
-const stackByName = Object.fromEntries(STACK.map((item) => [item.name, item]));
+export type StackName = (typeof STACK)[number]["name"];
 
-function chips(...names: string[]): StackItem[] {
-    return names.map((name) => {
-        const item = stackByName[name];
-        if (!item) throw new Error(`Unknown stack item: ${name}`);
-        return item;
-    });
+export const STACK_ITEM_BY_NAME = Object.fromEntries(
+    STACK.map((item) => [item.name, item]),
+) as Record<StackName, StackItem>;
+
+function chips(...names: StackName[]): StackItem[] {
+    return names.map((name) => STACK_ITEM_BY_NAME[name]);
 }
 
 export type TextPart = string | { text: string; href: string };
@@ -90,7 +95,7 @@ export const JOBS: Job[] = [
             {
                 parts: [
                     "Completed a custom ",
-                    { text: "ERP (demo)", href: "https://platinumys-erp.sagorislam.dev/" },
+                    { text: "ERP (demo)", href: SITE.erpDemo },
                     " for ",
                     { text: "platinumys.com", href: "https://platinumys.com/" },
                     " using Laravel, React.js, Inertia.js, and MySQL.",

@@ -1,34 +1,14 @@
+import type { SocialNetwork, SocialProfile } from "../../shared/types.ts";
+import { SITE_DEFAULTS } from "./http.ts";
+
+export type { SocialNetwork, SocialProfile };
+
 const CACHE_MS = 5 * 60 * 1000;
 
-export type SocialNetwork = "x" | "linkedin" | "facebook";
-
-export interface SocialProfile {
-    network: SocialNetwork;
-    name: string;
-    handle?: string;
-    bio?: string;
-    about?: string;
-    location?: string;
-    hometown?: string;
-    education?: string;
-    company?: string;
-    school?: string;
-    website?: string;
-    websiteUrl?: string;
-    joined?: string;
-    following?: number | null;
-    followers?: number | string | null;
-    connections?: string;
-    posts?: number | null;
-    verified?: boolean;
-    locked?: boolean;
-    details?: string[];
-    avatar: string;
-    cover: string;
-    url: string;
-}
-
 const cache = new Map<string, { at: number; data: SocialProfile }>();
+
+const DEFAULT_NAME = "Muhammad Alamin Islam";
+const DEFAULT_LOCATION = "Dhaka, Bangladesh";
 
 const PROFILES: Record<SocialNetwork, string> = {
     x: "DevSagorIslam",
@@ -36,7 +16,13 @@ const PROFILES: Record<SocialNetwork, string> = {
     facebook: "SagorIslamOfficial",
 };
 
-const FALLBACK_AVATAR = "https://sagorislam.dev/assets/images/avatar.jpg";
+const PROFILE_URLS: Record<SocialNetwork, string> = {
+    x: `https://x.com/${PROFILES.x}`,
+    linkedin: `https://www.linkedin.com/in/${PROFILES.linkedin}`,
+    facebook: `https://www.facebook.com/${PROFILES.facebook}`,
+};
+
+const FALLBACK_AVATAR = `https://${SITE_DEFAULTS.domain}/assets/images/avatar.jpg`;
 
 function fallbackProfile(network: SocialNetwork): SocialProfile {
     if (network === "x") {
@@ -45,10 +31,10 @@ function fallbackProfile(network: SocialNetwork): SocialProfile {
             name: "Sagor Islam",
             handle: `@${PROFILES.x}`,
             bio: "Full-Stack & AI Dev. Laravel, React & WordPress plugins.",
-            location: "Dhaka, Bangladesh",
+            location: DEFAULT_LOCATION,
             avatar: FALLBACK_AVATAR,
             cover: "",
-            url: `https://x.com/${PROFILES.x}`,
+            url: PROFILE_URLS.x,
             following: null,
             followers: null,
             posts: null,
@@ -58,18 +44,18 @@ function fallbackProfile(network: SocialNetwork): SocialProfile {
     if (network === "facebook") {
         return {
             network: "facebook",
-            name: "Muhammad Alamin Islam",
+            name: DEFAULT_NAME,
             handle: `@${PROFILES.facebook}`,
-            location: "Dhaka, Bangladesh",
+            location: DEFAULT_LOCATION,
             avatar: FALLBACK_AVATAR,
             cover: "",
-            url: `https://www.facebook.com/${PROFILES.facebook}`,
+            url: PROFILE_URLS.facebook,
         };
     }
     return {
         network: "linkedin",
-        name: "Muhammad Alamin Islam",
-        location: "Dhaka, Bangladesh",
+        name: DEFAULT_NAME,
+        location: DEFAULT_LOCATION,
         followers: "",
         connections: "500+ connections",
         about: "Full-Stack Developer and AI-powered product builder from Bangladesh.",
@@ -77,7 +63,7 @@ function fallbackProfile(network: SocialNetwork): SocialProfile {
         school: "Stamford University Bangladesh",
         avatar: FALLBACK_AVATAR,
         cover: "",
-        url: `https://www.linkedin.com/in/${PROFILES.linkedin}`,
+        url: PROFILE_URLS.linkedin,
     };
 }
 
@@ -150,7 +136,11 @@ function englishStat(value: string) {
 
 async function fetchText(url: string, headers: Record<string, string>, timeoutMs = 8000) {
     const response = await fetch(url, {
-        headers,
+        headers: {
+            Accept: "text/html",
+            "Accept-Language": "en-US,en;q=0.9",
+            ...headers,
+        },
         redirect: "follow",
         signal: AbortSignal.timeout(timeoutMs),
     });
@@ -245,7 +235,7 @@ async function fetchX(): Promise<LoadResult> {
                 verified: Boolean(user.verification?.verified),
                 avatar,
                 cover: banner,
-                url: user.url || `https://x.com/${PROFILES.x}`,
+                url: user.url || PROFILE_URLS.x,
             },
         };
     } catch {
@@ -270,7 +260,7 @@ function linkedInDetails(description: string) {
     }
     let location = "";
     let followers = "";
-    let connections = englishStat(text.match(/([\d,.]+)\+?\s*(?:সংযোগ|connections?)/i)?.[0] || "");
+    const connections = englishStat(text.match(/([\d,.]+)\+?\s*(?:সংযোগ|connections?)/i)?.[0] || "");
     let company = "";
     let school = "";
     for (const part of parts) {
@@ -280,7 +270,6 @@ function linkedInDetails(description: string) {
             location = part;
         }
         if (!followers && /follower|অনুসারী/i.test(part)) followers = englishStat(part);
-        if (!connections && /connection|সংযোগ/i.test(part)) connections = englishStat(part);
         if (!company && /(?:অভিজ্ঞতা|experience):/i.test(part)) {
             company = part.replace(/^(Experience|অভিজ্ঞতা):\s*/i, "").trim();
         }
@@ -293,10 +282,8 @@ function linkedInDetails(description: string) {
 
 async function fetchLinkedIn(): Promise<LoadResult> {
     try {
-        const html = await fetchText(`https://www.linkedin.com/in/${PROFILES.linkedin}`, {
+        const html = await fetchText(PROFILE_URLS.linkedin, {
             "User-Agent": "facebookexternalhit/1.1",
-            Accept: "text/html",
-            "Accept-Language": "en-US,en;q=0.9",
         });
         const head = linkedInHead(html);
         const title = meta(head, "og:title");
@@ -309,7 +296,7 @@ async function fetchLinkedIn(): Promise<LoadResult> {
             cacheable: true,
             data: {
                 network: "linkedin",
-                name: name || "Muhammad Alamin Islam",
+                name: name || DEFAULT_NAME,
                 location: details.location,
                 followers: details.followers || "",
                 connections: details.connections || "",
@@ -318,7 +305,7 @@ async function fetchLinkedIn(): Promise<LoadResult> {
                 school: details.school,
                 avatar: avatar || FALLBACK_AVATAR,
                 cover: "",
-                url: `https://www.linkedin.com/in/${PROFILES.linkedin}`,
+                url: PROFILE_URLS.linkedin,
             },
         };
     } catch {
@@ -351,7 +338,7 @@ function parseFacebook(html: string): SocialProfile {
         locked,
         avatar,
         cover,
-        url: `https://www.facebook.com/${PROFILES.facebook}`,
+        url: PROFILE_URLS.facebook,
     };
 }
 
@@ -363,27 +350,23 @@ async function fetchFacebook(): Promise<LoadResult> {
     const mobileHeaders = {
         "User-Agent":
             "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1",
-        Accept: "text/html",
-        "Accept-Language": "en-US,en;q=0.9",
     };
     const desktopHeaders = {
         "User-Agent": "facebookexternalhit/1.1",
-        Accept: "text/html",
-        "Accept-Language": "en-US,en;q=0.9",
     };
     try {
         const [mobileResult, desktopResult] = await Promise.allSettled([
             fetchText(`https://m.facebook.com/${PROFILES.facebook}`, mobileHeaders, 4000).then(parseFacebook),
-            fetchText(`https://www.facebook.com/${PROFILES.facebook}`, desktopHeaders, 4000).then(parseFacebook),
+            fetchText(PROFILE_URLS.facebook, desktopHeaders, 4000).then(parseFacebook),
         ]);
         const mobile = mobileResult.status === "fulfilled" ? mobileResult.value : null;
         const desktop = desktopResult.status === "fulfilled" ? desktopResult.value : null;
         if (!mobile && !desktop) throw new Error("Facebook profile missing");
         if (mobile && facebookComplete(mobile)) return { cacheable: true, data: mobile };
         const merged: SocialProfile = {
-            ...(desktop || fallbackProfile("facebook")),
-            ...(mobile || {}),
+            network: "facebook",
             name: mobile?.name || desktop?.name || "",
+            handle: mobile?.handle || desktop?.handle || `@${PROFILES.facebook}`,
             avatar: mobile?.avatar || desktop?.avatar || "",
             cover: mobile?.cover || desktop?.cover || "",
             location: mobile?.location || desktop?.location || "",
@@ -391,6 +374,7 @@ async function fetchFacebook(): Promise<LoadResult> {
             education: mobile?.education || desktop?.education || "",
             details: mobile?.details?.length ? mobile.details : desktop?.details || [],
             locked: Boolean(mobile?.locked || desktop?.locked),
+            url: mobile?.url || desktop?.url || PROFILE_URLS.facebook,
         };
         if (!merged.name && !merged.avatar) throw new Error("Facebook profile missing");
         return { cacheable: facebookComplete(merged), data: merged };

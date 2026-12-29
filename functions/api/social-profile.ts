@@ -1,3 +1,4 @@
+import { jsonResponse } from "../lib/http.ts";
 import { fetchSocialProfile } from "../lib/socialProfile.ts";
 
 export async function onRequestGet(context: { request: Request }) {
@@ -5,22 +6,13 @@ export async function onRequestGet(context: { request: Request }) {
 
     try {
         const data = await fetchSocialProfile(network);
-        return new Response(JSON.stringify(data), {
-            status: 200,
-            headers: {
-                "Content-Type": "application/json",
-                "Cache-Control": "public, max-age=300",
-            },
-        });
+        return jsonResponse(data, 200, { "Cache-Control": "public, max-age=300" });
     } catch (error) {
         const status =
             typeof error === "object" && error && "status" in error ? Number(error.status) || 502 : 502;
-        return new Response(
-            JSON.stringify({ error: error instanceof Error ? error.message : "Profile fetch failed" }),
-            {
-                status,
-                headers: { "Content-Type": "application/json" },
-            },
+        return jsonResponse(
+            { error: error instanceof Error ? error.message : "Profile fetch failed" },
+            status,
         );
     }
 }

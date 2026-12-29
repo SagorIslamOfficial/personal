@@ -7,17 +7,19 @@ import {
     useRef,
     useState,
     type CSSProperties,
+    type PointerEvent,
     type ReactNode,
     type RefObject,
 } from "react";
-import { STACK } from "../data/portfolio";
+import { STACK, STACK_ITEM_BY_NAME, type StackName } from "../data/portfolio";
 import {
-    STACK_ITEM_BY_NAME,
     STACK_META_BY_NAME,
     getRelationshipGroup,
     type ActiveEdge,
 } from "../data/stackGraph";
+import { ExternalLink } from "./ExternalLink";
 import { DemoMark, StackIcon } from "./icons";
+import { Section } from "./Section";
 
 type NodeCircle = { x: number; y: number; r: number };
 type Measure = { width: number; height: number; nodes: Record<string, NodeCircle> };
@@ -63,37 +65,32 @@ function useNodeCircles(containerRef: RefObject<HTMLDivElement | null>, enabled:
     return measure;
 }
 
+function offsetPoint(
+    from: { x: number; y: number },
+    to: { x: number; y: number },
+    distance: number,
+) {
+    const dx = to.x - from.x;
+    const dy = to.y - from.y;
+    const len = Math.hypot(dx, dy) || 1;
+    return { x: from.x + (dx / len) * distance, y: from.y + (dy / len) * distance };
+}
+
 function buildArrowPath(a: NodeCircle, b: NodeCircle): string {
     const dx = b.x - a.x;
     const dy = b.y - a.y;
     const dist = Math.hypot(dx, dy) || 1;
 
-    const cx = (a.x + b.x) / 2;
-    let cy = (a.y + b.y) / 2;
-    if (Math.abs(dy) < 28) {
-        const lift = Math.min(Math.max(dist * 0.28, 30), 62);
-        cy -= lift;
-    } else {
-        cy += dy > 0 ? -18 : 18;
-    }
+    const control = {
+        x: (a.x + b.x) / 2,
+        y: (a.y + b.y) / 2 + (Math.abs(dy) < 28 ? -Math.min(Math.max(dist * 0.28, 30), 62) : dy > 0 ? -18 : 18),
+    };
 
-    const padStart = a.r + 5;
     const labelClearance = dy < -Math.abs(dx) * 1.1 ? 18 : 0;
-    const padEnd = b.r + 7 + labelClearance;
+    const start = offsetPoint(a, control, a.r + 5);
+    const end = offsetPoint(b, control, b.r + 7 + labelClearance);
 
-    const sdx = cx - a.x;
-    const sdy = cy - a.y;
-    const sLen = Math.hypot(sdx, sdy) || 1;
-    const sx = a.x + (sdx / sLen) * padStart;
-    const sy = a.y + (sdy / sLen) * padStart;
-
-    const edx = b.x - cx;
-    const edy = b.y - cy;
-    const eLen = Math.hypot(edx, edy) || 1;
-    const ex = b.x - (edx / eLen) * padEnd;
-    const ey = b.y - (edy / eLen) * padEnd;
-
-    return `M ${sx} ${sy} Q ${cx} ${cy} ${ex} ${ey}`;
+    return `M ${start.x} ${start.y} Q ${control.x} ${control.y} ${end.x} ${end.y}`;
 }
 
 function StackNodeControl({
@@ -107,34 +104,37 @@ function StackNodeControl({
     onTogglePin,
     children,
 }: {
-    name: string;
+    name: StackName;
     className: string;
     style?: CSSProperties;
     pinMode: boolean;
     isPinned: boolean;
-    onEnter: (name: string) => void;
-    onLeave: (name: string) => void;
-    onTogglePin: (name: string) => void;
+    onEnter: (name: StackName) => void;
+    onLeave: (name: StackName) => void;
+    onTogglePin: (name: StackName) => void;
     children: ReactNode;
 }) {
     const item = STACK_ITEM_BY_NAME[name];
+    const sharedProps = {
+        className,
+        style,
+        "data-stack-node": name,
+        onPointerEnter: (event: PointerEvent) => {
+            if (event.pointerType === "mouse") onEnter(name);
+        },
+        onPointerLeave: (event: PointerEvent) => {
+            if (event.pointerType === "mouse") onLeave(name);
+        },
+        onFocus: () => onEnter(name),
+        onBlur: () => onLeave(name),
+    };
     if (pinMode) {
         return (
             <button
                 type="button"
-                className={className}
-                style={style}
-                data-stack-node={name}
+                {...sharedProps}
                 aria-pressed={isPinned}
                 aria-label={`${name}: ${STACK_META_BY_NAME[name]?.role || "Technology"}`}
-                onPointerEnter={(event) => {
-                    if (event.pointerType === "mouse") onEnter(name);
-                }}
-                onPointerLeave={(event) => {
-                    if (event.pointerType === "mouse") onLeave(name);
-                }}
-                onFocus={() => onEnter(name)}
-                onBlur={() => onLeave(name)}
                 onClick={() => onTogglePin(name)}
             >
                 {children}
@@ -142,24 +142,9 @@ function StackNodeControl({
         );
     }
     return (
-        <a
-            href={item.href}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={className}
-            style={style}
-            data-stack-node={name}
-            onPointerEnter={(event) => {
-                if (event.pointerType === "mouse") onEnter(name);
-            }}
-            onPointerLeave={(event) => {
-                if (event.pointerType === "mouse") onLeave(name);
-            }}
-            onFocus={() => onEnter(name)}
-            onBlur={() => onLeave(name)}
-        >
+        <ExternalLink href={item.href} {...sharedProps}>
             {children}
-        </a>
+        </ExternalLink>
     );
 }
 
@@ -172,7 +157,7 @@ function EdgeOverlay({
     activeEdges: ActiveEdge[];
     accent: string | null;
 }) {
-    const rawId = useId();
+    const rawId = useId().replace(/[^a-zA-Z0-9_-]/g, "");
     const markerPrimary = `${rawId}-primary`;
     const markerSecondary = `${rawId}-secondary`;
 
@@ -213,34 +198,19 @@ function EdgeOverlay({
                 </marker>
             </defs>
 
-            {activeEdges
-                .filter((edge) => edge.tier === "secondary")
+            {[...activeEdges]
+                .sort((a, b) => (a.tier === b.tier ? 0 : a.tier === "secondary" ? -1 : 1))
                 .map((edge) => {
                     const a = measure.nodes[edge.from];
                     const b = measure.nodes[edge.to];
                     if (!a || !b) return null;
+                    const marker = edge.tier === "primary" ? markerPrimary : markerSecondary;
                     return (
                         <path
-                            key={`sec-${edge.from}-${edge.to}`}
+                            key={`${edge.tier}-${edge.from}-${edge.to}`}
                             d={buildArrowPath(a, b)}
-                            className="stack-edge is-secondary"
-                            markerEnd={`url(#${markerSecondary})`}
-                        />
-                    );
-                })}
-
-            {activeEdges
-                .filter((edge) => edge.tier === "primary")
-                .map((edge) => {
-                    const a = measure.nodes[edge.from];
-                    const b = measure.nodes[edge.to];
-                    if (!a || !b) return null;
-                    return (
-                        <path
-                            key={`pri-${edge.from}-${edge.to}`}
-                            d={buildArrowPath(a, b)}
-                            className="stack-edge is-primary"
-                            markerEnd={`url(#${markerPrimary})`}
+                            className={`stack-edge is-${edge.tier}`}
+                            markerEnd={`url(#${marker})`}
                         />
                     );
                 })}
@@ -250,8 +220,8 @@ function EdgeOverlay({
 
 export default function Stack() {
     const [pinMode, setPinMode] = useState(true);
-    const [hovered, setHovered] = useState<string | null>(null);
-    const [pinned, setPinned] = useState<string | null>(null);
+    const [hovered, setHovered] = useState<StackName | null>(null);
+    const [pinned, setPinned] = useState<StackName | null>(null);
     const [measured, setMeasured] = useState(false);
     const gridRef = useRef<HTMLDivElement>(null);
 
@@ -272,12 +242,12 @@ export default function Stack() {
     const accent = activeName ? STACK_META_BY_NAME[activeName]?.accent || null : null;
     const gridMeasure = useNodeCircles(gridRef, measured);
 
-    const handleEnter = (name: string) => {
+    const handleEnter = (name: StackName) => {
         setMeasured(true);
         setHovered(name);
     };
-    const handleLeave = (name: string) => setHovered((current) => (current === name ? null : current));
-    const handleTogglePin = (name: string) => {
+    const handleLeave = (name: StackName) => setHovered((current) => (current === name ? null : current));
+    const handleTogglePin = (name: StackName) => {
         setMeasured(true);
         setPinned((current) => (current === name ? null : name));
     };
@@ -295,25 +265,18 @@ export default function Stack() {
         return parts.join(" ");
     };
 
-    const nodeStyle = (name: string): CSSProperties => {
-        const role = group?.roles[name];
-        const accentColor =
-            role === "focus" || role === "parent" || role === "related"
-                ? STACK_META_BY_NAME[name]?.accent
-                : activeName
-                  ? STACK_META_BY_NAME[activeName]?.accent
-                  : STACK_META_BY_NAME[name]?.accent;
-        return { "--node-accent": accentColor } as CSSProperties;
-    };
+    const nodeStyle = (name: string): CSSProperties =>
+        ({ "--node-accent": STACK_META_BY_NAME[name]?.accent }) as CSSProperties;
 
     const pinnedMeta = pinMode && pinned ? STACK_META_BY_NAME[pinned] : null;
     const pinnedItem = pinMode && pinned ? STACK_ITEM_BY_NAME[pinned] : null;
 
     return (
-        <section id="stack" className="section">
-            <div className="section-title">
-                <StackIcon />
-                <h2>Stack</h2>
+        <Section
+            id="stack"
+            title="Stack"
+            icon={<StackIcon />}
+            actions={
                 <div className="stack-mode-switch" role="group" aria-label="Click behavior">
                     <button
                         type="button"
@@ -335,15 +298,15 @@ export default function Stack() {
                         Docs
                     </button>
                 </div>
-            </div>
-
+            }
+        >
             <div className="stack-stage-grid" ref={gridRef}>
                 <EdgeOverlay
                     measure={gridMeasure}
                     activeEdges={group?.edges || []}
                     accent={accent}
                 />
-                <ul className={`stack-grid${activeName ? " has-active" : ""}`}>
+                <ul className="stack-grid">
                     {STACK.map((item) => (
                         <li key={item.name}>
                             <StackNodeControl
@@ -384,9 +347,9 @@ export default function Stack() {
                                 : pinnedMeta.role}
                         </span>
                         <div className="stack-detail-actions">
-                            <a href={pinnedItem.href} target="_blank" rel="noopener noreferrer">
+                            <ExternalLink href={pinnedItem.href}>
                                 Docs <DemoMark />
-                            </a>
+                            </ExternalLink>
                             <button
                                 type="button"
                                 className="see-more"
@@ -405,6 +368,6 @@ export default function Stack() {
                     </p>
                 </div>
             ) : null}
-        </section>
+        </Section>
     );
 }

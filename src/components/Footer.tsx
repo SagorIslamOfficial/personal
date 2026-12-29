@@ -1,13 +1,14 @@
 import { SITE } from "../data/portfolio";
+import { ExternalLink } from "./ExternalLink";
 import { GithubMark } from "./icons";
 
 export default function Footer() {
     return (
         <footer className="section footer">
-            <a href={SITE.github} target="_blank" rel="noopener noreferrer">
+            <ExternalLink href={SITE.github}>
                 <GithubMark />
                 See it all on GitHub
-            </a>
+            </ExternalLink>
             <span>© Copyright 2026 - All rights reserved</span>
         </footer>
     );

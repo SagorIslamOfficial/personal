@@ -1,6 +1,11 @@
 import { Fragment, useState } from "react";
 import { JOBS, VISIBLE_JOBS, type Job, type TextPart } from "../data/portfolio";
+import { useExpandableList } from "../lib/useExpandableList";
+import { ExternalLink } from "./ExternalLink";
 import { ExperienceIcon } from "./icons";
+import { Section } from "./Section";
+import { SeeMoreButton } from "./SeeMoreButton";
+import { TechChips } from "./TechChips";
 
 function BulletParts({ parts }: { parts: TextPart[] }) {
     return (
@@ -9,15 +14,9 @@ function BulletParts({ parts }: { parts: TextPart[] }) {
                 typeof part === "string" ? (
                     <Fragment key={index}>{part}</Fragment>
                 ) : (
-                    <a
-                        key={`${part.href}-${index}`}
-                        className="bullet-link"
-                        href={part.href}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                    >
+                    <ExternalLink key={`${part.href}-${index}`} className="bullet-link" href={part.href}>
                         {part.text}
-                    </a>
+                    </ExternalLink>
                 ),
             )}
         </>
@@ -26,6 +25,18 @@ function BulletParts({ parts }: { parts: TextPart[] }) {
 
 function partsKey(parts: TextPart[]): string {
     return parts.map((part) => (typeof part === "string" ? part : part.text)).join("");
+}
+
+function BulletContent({ label, parts }: { label?: string; parts: TextPart[] }) {
+    return (
+        <>
+            {label ? <strong className="bullet-label">{label}</strong> : null}
+            {label ? " " : null}
+            <span>
+                <BulletParts parts={parts} />
+            </span>
+        </>
+    );
 }
 
 function JobCard({ job }: { job: Job }) {
@@ -41,10 +52,10 @@ function JobCard({ job }: { job: Job }) {
                     {job.company ? (
                         <>
                             <span>{job.role}</span>
-                            <a className="company-link" href={job.companyUrl} target="_blank" rel="noopener noreferrer">
+                            <ExternalLink className="company-link" href={job.companyUrl}>
                                 <img src={job.logo} alt="" width={24} height={24} loading="lazy" decoding="async" />
                                 <span>{job.company}</span>
-                            </a>
+                            </ExternalLink>
                         </>
                     ) : (
                         job.role
@@ -58,20 +69,12 @@ function JobCard({ job }: { job: Job }) {
                         tabIndex={bullet.tip ? 0 : undefined}
                         data-tip={bullet.tip}
                     >
-                        {bullet.label ? <strong className="bullet-label">{bullet.label}</strong> : null}
-                        {bullet.label ? " " : null}
-                        <span>
-                            <BulletParts parts={bullet.parts} />
-                        </span>
+                        <BulletContent label={bullet.label} parts={bullet.parts} />
                         {bullet.subBullets && bullet.subBullets.length > 0 ? (
                             <ul className="sub-bullets">
                                 {bullet.subBullets.map((sub) => (
                                     <li key={`${sub.label || ""}-${partsKey(sub.parts)}`}>
-                                        {sub.label ? <strong className="bullet-label">{sub.label}</strong> : null}
-                                        {sub.label ? " " : null}
-                                        <span>
-                                            <BulletParts parts={sub.parts} />
-                                        </span>
+                                        <BulletContent label={sub.label} parts={sub.parts} />
                                     </li>
                                 ))}
                             </ul>
@@ -79,64 +82,39 @@ function JobCard({ job }: { job: Job }) {
                     </li>
                 ))}
             </ul>
-            <ul className="chips">
-                {chips.map((item) => (
-                    <li key={item.name}>
-                        <a href={item.href} target="_blank" rel="noopener noreferrer">
-                            <img src={item.icon} alt="" width={12} height={12} loading="lazy" decoding="async" /> {item.name}
-                        </a>
-                    </li>
-                ))}
-                {hasMore && (
+            <TechChips items={chips}>
+                {hasMore ? (
                     <li className="chip-toggle-item">
-                        <button
-                            className="see-more"
-                            type="button"
-                            aria-expanded={expanded}
-                            onClick={() => setExpanded((open) => !open)}
-                        >
-                            {expanded ? "See less" : "See more"}
-                        </button>
+                        <SeeMoreButton expanded={expanded} onClick={() => setExpanded((open) => !open)} />
                     </li>
-                )}
-            </ul>
+                ) : null}
+            </TechChips>
         </li>
     );
 }
 
 export default function Experience() {
-    const [open, setOpen] = useState(false);
-    const visible = JOBS.slice(0, VISIBLE_JOBS);
-    const extra = JOBS.slice(VISIBLE_JOBS);
+    const { extra, canCollapse, toggle } = useExpandableList(JOBS, VISIBLE_JOBS, {
+        scrollOnCollapse: false,
+    });
 
     return (
-        <section id="experience" className="section">
-            <div className="section-title">
-                <ExperienceIcon />
-                <h2>Experience</h2>
-            </div>
+        <Section id="experience" title="Experience" icon={<ExperienceIcon />}>
             <div className="experience-list">
                 <ul className="jobs">
-                    {visible.map((job) => (
+                    {JOBS.slice(0, VISIBLE_JOBS).map((job) => (
                         <JobCard key={job.period} job={job} />
                     ))}
                 </ul>
-                {open ? (
+                {canCollapse ? (
                     <ul className="jobs">
                         {extra.map((job) => (
                             <JobCard key={job.period} job={job} />
                         ))}
                     </ul>
                 ) : null}
-                <button
-                    className="see-more"
-                    type="button"
-                    aria-expanded={open}
-                    onClick={() => setOpen((current) => !current)}
-                >
-                    {open ? "See less" : "See more"}
-                </button>
+                <SeeMoreButton expanded={canCollapse} onClick={toggle} />
             </div>
-        </section>
+        </Section>
     );
 }

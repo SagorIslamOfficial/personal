@@ -21,7 +21,7 @@ export default tseslint.config([
         },
     },
     {
-        files: ["vite.config.ts", "functions/**/*.ts", "tests/**/*.ts"],
+        files: ["vite.config.ts", "functions/**/*.ts", "shared/**/*.ts", "tests/**/*.ts"],
         extends: [js.configs.recommended, tseslint.configs.recommended],
         languageOptions: {
             ecmaVersion: 2023,

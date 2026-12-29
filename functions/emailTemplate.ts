@@ -1,3 +1,5 @@
+import { SITE_DEFAULTS } from "./lib/http.ts";
+
 interface EmailTemplateData {
     name: string;
     email: string;
@@ -23,16 +25,12 @@ function escapeHtml(text: string): string {
         .replace(/'/g, "&#39;");
 }
 
-function plainBody(message: string): string {
-    return escapeHtml(message).replace(/\n/g, "<br>");
-}
-
 export function generateEmailHtml(data: EmailTemplateData): string {
     const { name, email, subject, message } = data;
     const safeName = escapeHtml(name);
     const safeEmail = escapeHtml(email);
     const safeSubject = escapeHtml(subject);
-    const body = plainBody(message);
+    const body = escapeHtml(message).replace(/\n/g, "<br>");
 
     const replyHref = `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(`Re: ${subject}`)}`;
 
@@ -63,7 +61,7 @@ export function generateEmailHtml(data: EmailTemplateData): string {
         </tr>
         <tr>
             <td style="padding:12px 22px 16px;border-top:1px solid ${C.border};font-size:11px;color:${C.muted};">
-                <a href="https://sagorislam.dev" style="color:${C.muted};">sagorislam.dev</a>
+                <a href="https://${SITE_DEFAULTS.domain}" style="color:${C.muted};">${SITE_DEFAULTS.domain}</a>
             </td>
         </tr>
     </table>
@@ -83,6 +81,6 @@ ${name} <${email}>
 ${message}
 
 —
-sagorislam.dev
+${SITE_DEFAULTS.domain}
     `.trim();
 }

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import type { SocialKind } from "../data/portfolio";
 
 export function Icon({ children, className }: { children: ReactNode; className?: string }) {
     return (
@@ -163,4 +164,63 @@ export function VerifiedMark() {
             />
         </svg>
     );
+}
+
+export function ArrowIcon({ dir }: { dir: "prev" | "next" }) {
+    return (
+        <Icon>
+            <path
+                {...stroke}
+                strokeWidth={1.8}
+                d={dir === "prev" ? "M15 6 9 12l6 6" : "M9 6l6 6-6 6"}
+            />
+        </Icon>
+    );
+}
+
+export function CloseIcon() {
+    return (
+        <Icon>
+            <path {...stroke} strokeWidth={2} d="M6 6l12 12M18 6L6 18" />
+        </Icon>
+    );
+}
+
+export function LocationIcon() {
+    return (
+        <svg viewBox="0 0 24 24" width="1.2em" height="1.2em" aria-hidden="true">
+            <path
+                fill="currentColor"
+                fillRule="evenodd"
+                d="m11.54 22.351.07.04.028.016a.76.76 0 0 0 .723 0l.028-.015.071-.041q.091-.053.255-.153c.217-.133.524-.33.89-.589a19.6 19.6 0 0 0 2.682-2.282c1.944-1.99 3.963-4.98 3.963-8.827a8.25 8.25 0 0 0-16.5 0c0 3.846 2.02 6.837 3.963 8.827a19.6 19.6 0 0 0 2.682 2.282 17 17 0 0 0 1.145.742M12 13.5a3 3 0 1 0 0-6 3 3 0 0 0 0 6"
+                clipRule="evenodd"
+            />
+        </svg>
+    );
+}
+
+export function MailIcon() {
+    return (
+        <svg viewBox="0 0 24 24" width="1.2em" height="1.2em" aria-hidden="true">
+            <g fill="currentColor">
+                <path d="M1.5 8.67v8.58a3 3 0 0 0 3 3h15a3 3 0 0 0 3-3V8.67l-8.928 5.493a3 3 0 0 1-3.144 0z" />
+                <path d="M22.5 6.908V6.75a3 3 0 0 0-3-3h-15a3 3 0 0 0-3 3v.158l9.714 5.978a1.5 1.5 0 0 0 1.572 0z" />
+            </g>
+        </svg>
+    );
+}
+
+export function MenuBarsIcon() {
+    return (
+        <svg className="menu-bars" viewBox="0 0 24 24" width="1.2em" height="1.2em" aria-hidden="true">
+            <path {...stroke} d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+        </svg>
+    );
+}
+
+export function SocialIcon({ kind }: { kind: SocialKind }) {
+    if (kind === "github") return <GithubMark />;
+    if (kind === "linkedin") return <LinkedinMark />;
+    if (kind === "facebook") return <FacebookMark />;
+    return <XMark />;
 }

@@ -1,3 +1,4 @@
+import { jsonResponse } from "./lib/http.ts";
 import {
     contactResultToResponse,
     isAllowedContactRequest,
@@ -20,18 +21,12 @@ export const onRequestPost = async (context: { request: Request; env: ContactEnv
         host: context.request.headers.get("Host"),
     });
     if (!guard.ok) {
-        return new Response(JSON.stringify({ error: guard.error }), {
-            status: guard.status,
-            headers: { "Content-Type": "application/json" },
-        });
+        return jsonResponse({ error: guard.error }, guard.status);
     }
 
     const body = await readLimitedJson(context.request);
     if (!body.ok) {
-        return new Response(JSON.stringify({ error: body.error }), {
-            status: body.status,
-            headers: { "Content-Type": "application/json" },
-        });
+        return jsonResponse({ error: body.error }, body.status);
     }
 
     try {
@@ -41,9 +36,6 @@ export const onRequestPost = async (context: { request: Request; env: ContactEnv
         return contactResultToResponse(result);
     } catch (error: unknown) {
         console.error("Contact function error:", error);
-        return new Response(JSON.stringify({ error: "Internal Server Error" }), {
-            status: 500,
-            headers: { "Content-Type": "application/json" },
-        });
+        return jsonResponse({ error: "Internal Server Error" }, 500);
     }
 };
