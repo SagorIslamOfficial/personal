@@ -224,3 +224,30 @@ export function SocialIcon({ kind }: { kind: SocialKind }) {
     if (kind === "facebook") return <FacebookMark />;
     return <XMark />;
 }
+
+export function SearchIcon() {
+    return (
+        <Icon>
+            <path {...stroke} d="m21 21-4.35-4.35m1.85-5.15a7 7 0 1 1-14 0 7 7 0 0 1 14 0Z" />
+        </Icon>
+    );
+}
+
+export function ClockIcon() {
+    return (
+        <svg viewBox="0 0 24 24" width="1.2em" height="1.2em" aria-hidden="true">
+            <path {...stroke} d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+        </svg>
+    );
+}
+
+export function NotesIcon() {
+    return (
+        <Icon>
+            <path
+                {...stroke}
+                d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Zm-2.25 11.25h7.5m-7.5 3h4.5"
+            />
+        </Icon>
+    );
+}

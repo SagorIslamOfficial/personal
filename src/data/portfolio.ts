@@ -239,6 +239,12 @@ export const JOBS: Job[] = [
     },
 ];
 
+export type ProjectCaseStudy = {
+    summary: string;
+    role: string;
+    highlights: string[];
+};
+
 export type Project = {
     title: string;
     description: string;
@@ -247,6 +253,7 @@ export type Project = {
     imageLabels: string[];
     code?: string;
     demo?: string;
+    caseStudy?: ProjectCaseStudy;
 };
 
 const preview = (slug: string) =>
@@ -260,6 +267,16 @@ export const PROJECTS: Project[] = [
         images: preview("expense"),
         imageLabels: ["Savings", "Growth", "Chart", "Analytics"],
         code: "https://github.com/SagorIslamOfficial/expenses-management",
+        caseStudy: {
+            summary:
+                "A shared household finance app built so families can log expenses, set budgets, keep receipts, and review spending trends in one place.",
+            role: "Full-stack developer",
+            highlights: [
+                "Tracks family expenses alongside budgets, receipts, and spending analytics.",
+                "Supports role-based access so household members can collaborate cleanly.",
+                "Built with React, TypeScript, Tailwind, and Supabase.",
+            ],
+        },
     },
     {
         title: "CRM",
@@ -268,6 +285,16 @@ export const PROJECTS: Project[] = [
         images: preview("crm"),
         imageLabels: ["Warehouse", "Storage", "Dashboard", "Office"],
         code: "https://github.com/SagorIslamOfficial/crm",
+        caseStudy: {
+            summary:
+                "An order-management CRM connecting customers, products, shops, and payment records in a single full-stack workflow.",
+            role: "Full-stack developer",
+            highlights: [
+                "Centralizes customer, product, shop, and order management workflows.",
+                "Tracks payment records tied directly to orders and accounts.",
+                "Bridges a Laravel backend with a React UI through Inertia and MySQL.",
+            ],
+        },
     },
     {
         title: "GitHub Line Scope",
@@ -276,6 +303,16 @@ export const PROJECTS: Project[] = [
         images: preview("scope"),
         imageLabels: ["Code", "Markup", "Python", "Matrix"],
         code: "https://github.com/SagorIslamOfficial/github-line-scope-chrome-extension",
+        caseStudy: {
+            summary:
+                "A Chrome extension that surfaces repository line counts, language breakdowns, and history directly alongside GitHub.",
+            role: "Extension author",
+            highlights: [
+                "Displays repository line counts and per-language breakdowns via the GitHub API.",
+                "Tracks history and supports comparing repository snapshots.",
+                "Packaged as a lightweight JavaScript Chrome extension.",
+            ],
+        },
     },
     {
         title: "SnapShot X",
@@ -284,6 +321,16 @@ export const PROJECTS: Project[] = [
         images: preview("snapshot"),
         imageLabels: ["Camera", "Editor", "Workspace", "Desk"],
         code: "https://github.com/SagorIslamOfficial/snap-shot-x",
+        caseStudy: {
+            summary:
+                "A browser extension for capturing screen regions, marking them up on Canvas, and exporting clean images without leaving the tab.",
+            role: "Extension author",
+            highlights: [
+                "Captures browser screenshots directly inside Chrome.",
+                "Provides interactive annotation tools powered by HTML Canvas.",
+                "Exports finished captures cleanly using TypeScript.",
+            ],
+        },
     },
     {
         title: "Tab Suspender",
@@ -292,6 +339,16 @@ export const PROJECTS: Project[] = [
         images: preview("suspender"),
         imageLabels: ["Desk", "Laptop", "Workspace", "Servers"],
         code: "https://github.com/SagorIslamOfficial/tab-suspender",
+        caseStudy: {
+            summary:
+                "A lightweight utility extension that puts idle browser tabs to sleep to free up memory and extend laptop battery life.",
+            role: "Extension author",
+            highlights: [
+                "Automatically suspends inactive tabs to reduce browser memory usage.",
+                "Helps preserve battery life during long multi-tab work sessions.",
+                "Built with plain JavaScript for minimal extension overhead.",
+            ],
+        },
     },
     {
         title: "Task Manager",
@@ -300,6 +357,16 @@ export const PROJECTS: Project[] = [
         images: preview("tasks"),
         imageLabels: ["Calendar", "Resume", "Laptop", "Code"],
         code: "https://github.com/SagorIslamOfficial/task-frontend-spa",
+        caseStudy: {
+            summary:
+                "A single-page task application pairing authenticated Vue + TypeScript frontend views with a Laravel REST API.",
+            role: "Full-stack developer",
+            highlights: [
+                "Includes user login, task priorities, and due-date tracking.",
+                "Separates the Vue + TypeScript SPA frontend from the Laravel API.",
+                "Styled with Tailwind for responsive task management.",
+            ],
+        },
     },
     {
         title: "Prayer Times",
@@ -309,6 +376,16 @@ export const PROJECTS: Project[] = [
         imageLabels: ["Mosque", "Quran", "Hourglass", "Calendar"],
         code: "https://github.com/SagorIslamOfficial/prayer-times",
         demo: "https://sagorislamofficial.github.io/prayer-times/",
+        caseStudy: {
+            summary:
+                "A fast static web page that detects the visitor's location and date to display daily prayer times and highlight the next reminder.",
+            role: "Creator",
+            highlights: [
+                "Automatically detects location, current date, and the upcoming prayer reminder.",
+                "Ships as zero-build HTML, CSS, and vanilla JavaScript.",
+                "Deployed directly on GitHub Pages for instant loading.",
+            ],
+        },
     },
     {
         title: "Portfolio",
@@ -318,6 +395,16 @@ export const PROJECTS: Project[] = [
         imageLabels: ["Homepage", "Workspace", "Editor", "Code"],
         code: "https://github.com/SagorIslamOfficial/personal",
         demo: "https://sagorislam.dev",
+        caseStudy: {
+            summary:
+                "This minimalist portfolio featuring an interactive stack graph, live social hover cards, self-hosted fonts, and Cloudflare Pages Functions.",
+            role: "Designer & developer",
+            highlights: [
+                "Optimized with self-hosted Latin WOFF2 fonts, 800×450 WebP previews, and lazy loading (~208 ms FCP).",
+                "Includes a keyboard-navigable menu (⌘K, 1–5, L/D/S), URL hash sync, and theme switching.",
+                "Powered by Cloudflare Pages Functions for hardened contact delivery and live social profiles.",
+            ],
+        },
     },
 ];
 
@@ -362,6 +449,71 @@ export const CONTRIBUTIONS: Contribution[] = [
         status: "Merged",
         date: "Jan 2025",
         stack: [],
+    },
+];
+
+export type Note = {
+    slug: string;
+    date: string;
+    readTime: string;
+    title: string;
+    summary: string;
+    paragraphs: string[];
+    takeaways: string[];
+    link?: { label: string; href: string };
+};
+
+export const NOTES: Note[] = [
+    {
+        slug: "laravel-pail-malformed-json",
+        date: "Apr 2026",
+        readTime: "2 min read",
+        title: "Preventing Laravel Pail crashes on malformed JSON",
+        summary: "Handling partial or invalid JSON lines during concurrent writes without killing the log tailer.",
+        paragraphs: [
+            "Log tailers read output line by line while multiple requests or workers may be writing at the same time. When a line arrives incomplete or malformed, assuming valid JSON causes an uncaught JsonException that stops the entire stream.",
+            "In my merged pull request to laravel/pail (#67), malformed JSON lines are handled safely so a single broken write never tears down the developer's live log session.",
+        ],
+        takeaways: [
+            "Treat streamed external or concurrent input as untrusted even when written by your own app.",
+            "Isolate per-line parsing failures so the rest of the stream keeps flowing.",
+            "Keep fixes small and focused—easy for maintainers to review and merge.",
+        ],
+        link: { label: "View PR #67", href: "https://github.com/laravel/pail/pull/67" },
+    },
+    {
+        slug: "laravel-inertia-react-erp",
+        date: "Jun 2026",
+        readTime: "3 min read",
+        title: "Why Inertia worked well for a custom ERP",
+        summary: "Connecting Laravel, React, and MySQL into one product without maintaining a separate REST layer.",
+        paragraphs: [
+            "At bPlugins, I built a custom ERP product for platinumys.com spanning UI design, backend logic, database modeling, DevOps, and CI/CD. For business software with lots of forms, permissions, and tables, duplicating validation and API contracts between frontend and backend quickly slows delivery.",
+            "Pairing Laravel with React via Inertia kept routing, auth, and validation in one place while still delivering responsive, interactive React screens backed by MySQL.",
+        ],
+        takeaways: [
+            "Inertia removes boilerplate API glue when the frontend and backend ship together.",
+            "Keeping auth and validation server-side avoids drift across modules.",
+            "Automating builds and deploys with CI/CD makes rapid iteration much safer.",
+        ],
+        link: { label: "Open ERP Demo", href: SITE.erpDemo },
+    },
+    {
+        slug: "portfolio-fcp-972-to-208",
+        date: "Dec 2026",
+        readTime: "2 min read",
+        title: "Cutting initial paint from 972 ms to ~208 ms",
+        summary: "Self-hosting fonts, converting 32 JPGs to lazy WebP, and removing slow initial animations.",
+        paragraphs: [
+            "This portfolio originally blocked first paint on an external Google Fonts request (406 ms), eagerly loaded large project JPGs (2.12 MB across 32 files), and ran entrance animations with up to 1.1s of total delay.",
+            "Without switching frameworks or redesigning the UI, I self-hosted Latin WOFF2 fonts with preload hints, converted project previews to 800×450 WebP (786 KB, -64%) with lazy loading, deferred Stack arrow measurements until first hover, isolated contact form re-renders, and added immutable Cache-Control headers.",
+        ],
+        takeaways: [
+            "Measure before optimizing—the biggest wins were fonts, images, and entrance delays, not the framework.",
+            "Self-hosting fonts removes external DNS/TLS blocking on first load.",
+            "Deferring layout reads (getBoundingClientRect) until interaction keeps initial load light.",
+        ],
+        link: { label: "View Source", href: "https://github.com/SagorIslamOfficial/personal" },
     },
 ];
 

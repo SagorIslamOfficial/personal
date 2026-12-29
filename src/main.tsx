@@ -5,6 +5,7 @@ import Experience from "./components/Experience";
 import Footer from "./components/Footer";
 import Hero from "./components/Hero";
 import Menu from "./components/Menu";
+import Notes from "./components/Notes";
 import OpenSource from "./components/OpenSource";
 import Projects from "./components/Projects";
 import Stack from "./components/Stack";
@@ -27,6 +28,8 @@ export function App() {
                 <Projects />
                 <hr className="wave" aria-hidden="true" />
                 <Stack />
+                <hr className="wave" aria-hidden="true" />
+                <Notes />
                 <hr className="wave" aria-hidden="true" />
                 <Footer />
             </main>

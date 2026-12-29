@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { SITE, SOCIAL_URL_BY_KIND, SOCIALS, type SocialKind } from "../data/portfolio";
+import { copyText } from "../lib/clipboard";
 import { loadContributions, type ContributionData } from "../lib/contributions";
 import { hasSocialProfile, loadSocialProfile, type SocialProfile } from "../lib/social";
 import { ContactPopup, type ContactPopupHandle } from "./ContactPopup";
@@ -49,22 +50,7 @@ export default function Hero() {
     }, []);
 
     const copyEmail = async () => {
-        let ok: boolean;
-        try {
-            await navigator.clipboard.writeText(SITE.email);
-            ok = true;
-        } catch {
-            const field = document.createElement("textarea");
-            field.value = SITE.email;
-            field.setAttribute("readonly", "");
-            field.style.position = "fixed";
-            field.style.left = "-9999px";
-            document.body.appendChild(field);
-            field.select();
-            ok = document.execCommand("copy");
-            field.remove();
-        }
-        if (!ok) return;
+        if (!(await copyText(SITE.email))) return;
         setCopied(true);
         window.clearTimeout(copyTimer.current);
         copyTimer.current = window.setTimeout(() => setCopied(false), 3000);

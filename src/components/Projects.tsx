@@ -1,44 +1,22 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { PROJECTS, VISIBLE_PROJECTS, type Project } from "../data/portfolio";
+import { prefersReducedMotion } from "../lib/motion";
 import { useExpandableList } from "../lib/useExpandableList";
 import { ExternalLink } from "./ExternalLink";
-import { ArrowIcon, DemoMark, GithubMark, ProjectsIcon } from "./icons";
+import { GalleryNotch } from "./GalleryNotch";
+import { CloseIcon, DemoMark, GithubMark, ProjectsIcon } from "./icons";
+import { ProjectModal } from "./ProjectModal";
 import { Section } from "./Section";
 import { SeeMoreButton } from "./SeeMoreButton";
+import { wrapIndex } from "../lib/wrapIndex";
 
-function wrapIndex(index: number, total: number) {
-    return ((index % total) + total) % total;
-}
-
-function GalleryNotch({
-    index,
-    total,
-    label,
-    onStep,
+function ProjectCard({
+    project,
+    onOpen,
 }: {
-    index: number;
-    total: number;
-    label: string;
-    onStep: (delta: number) => void;
+    project: Project;
+    onOpen: () => void;
 }) {
-    return (
-        <div className="project-notch">
-            <span>
-                {index + 1} / {total} · {label}
-            </span>
-            <div className="project-notch-arrows">
-                <button type="button" aria-label="Previous preview" onClick={() => onStep(-1)}>
-                    <ArrowIcon dir="prev" />
-                </button>
-                <button type="button" aria-label="Next preview" onClick={() => onStep(1)}>
-                    <ArrowIcon dir="next" />
-                </button>
-            </div>
-        </div>
-    );
-}
-
-function ProjectCard({ project }: { project: Project }) {
     const [active, setActive] = useState(0);
     const total = project.images.length;
     const src = project.images[active] || project.images[0];
@@ -50,27 +28,45 @@ function ProjectCard({ project }: { project: Project }) {
         <li className="project-item">
             <article className="project-card">
                 <div className="project-media">
-                    <img
-                        className="project-image"
-                        src={src}
-                        alt={`${project.title}: ${label}`}
-                        width={800}
-                        height={450}
-                        loading="lazy"
-                        decoding="async"
-                    />
+                    <button
+                        type="button"
+                        className="project-image-btn"
+                        aria-label={`Open ${project.title} case study`}
+                        onClick={onOpen}
+                    >
+                        <img
+                            className="project-image"
+                            src={src}
+                            alt={`${project.title}: ${label}`}
+                            width={800}
+                            height={450}
+                            loading="lazy"
+                            decoding="async"
+                        />
+                    </button>
                     <GalleryNotch index={active} total={total} label={label} onStep={step} />
                 </div>
                 <div className="project-body">
-                    <h3>{project.title}</h3>
+                    <h3>
+                        <button type="button" className="project-title-btn" onClick={onOpen}>
+                            {project.title}
+                        </button>
+                    </h3>
                     <p>{project.description}</p>
                     <ul className="project-stack">
                         {project.stack.map((item) => (
                             <li key={item}>{item}</li>
                         ))}
                     </ul>
-                    {project.code?.trim() || project.demo?.trim() ? (
-                        <div className="project-foot">
+                    <div className="project-foot">
+                        <button
+                            type="button"
+                            className="see-more project-details-btn"
+                            onClick={onOpen}
+                        >
+                            Details
+                        </button>
+                        {project.code?.trim() || project.demo?.trim() ? (
                             <div className="project-actions">
                                 {project.code?.trim() ? (
                                     <ExternalLink href={project.code}>
@@ -85,8 +81,8 @@ function ProjectCard({ project }: { project: Project }) {
                                     </ExternalLink>
                                 ) : null}
                             </div>
-                        </div>
-                    ) : null}
+                        ) : null}
+                    </div>
                 </div>
             </article>
         </li>
@@ -95,19 +91,94 @@ function ProjectCard({ project }: { project: Project }) {
 
 export default function Projects() {
     const { sectionRef, visible, hasMore, canCollapse, toggle } = useExpandableList(PROJECTS, VISIBLE_PROJECTS);
+    const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
+    const [filterStack, setFilterStack] = useState<string | null>(null);
+    const selectedProject = selectedIndex !== null ? PROJECTS[selectedIndex] : null;
+
+    useEffect(() => {
+        const onOpenProject = (event: Event) => {
+            const index = (event as CustomEvent<number>).detail;
+            if (typeof index === "number" && index >= 0 && index < PROJECTS.length) {
+                setSelectedIndex(index);
+            }
+        };
+        const onFilterProjects = (event: Event) => {
+            const stack = (event as CustomEvent<string | null>).detail;
+            setFilterStack(stack || null);
+            if (stack) {
+                const section = sectionRef.current;
+                if (section) {
+                    const behavior = prefersReducedMotion() ? "auto" : "smooth";
+                    window.scrollTo({ top: Math.max(section.offsetTop - 150, 0), behavior });
+                }
+            }
+        };
+        window.addEventListener("portfolio:open-project", onOpenProject);
+        window.addEventListener("portfolio:filter-projects", onFilterProjects);
+        return () => {
+            window.removeEventListener("portfolio:open-project", onOpenProject);
+            window.removeEventListener("portfolio:filter-projects", onFilterProjects);
+        };
+    }, [sectionRef]);
+
+    const displayed = filterStack
+        ? PROJECTS.filter((project) =>
+              project.stack.some((label) => label.toLowerCase() === filterStack.toLowerCase()),
+          )
+        : visible;
+
+    const stepProject = (delta: number) => {
+        setSelectedIndex((current) => (current === null ? null : wrapIndex(current + delta, PROJECTS.length)));
+    };
 
     return (
-        <Section id="projects" title="Projects" icon={<ProjectsIcon />} ref={sectionRef}>
+        <Section
+            id="projects"
+            title="Projects"
+            icon={<ProjectsIcon />}
+            ref={sectionRef}
+            actions={
+                filterStack ? (
+                    <button
+                        type="button"
+                        className="project-filter-pill"
+                        aria-label={`Clear ${filterStack} project filter`}
+                        onClick={() => setFilterStack(null)}
+                    >
+                        <span>
+                            {filterStack} ({displayed.length})
+                        </span>
+                        <CloseIcon />
+                    </button>
+                ) : undefined
+            }
+        >
             <ul className="project-grid">
-                {visible.map((project) => (
-                    <ProjectCard key={project.title} project={project} />
-                ))}
+                {displayed.map((project) => {
+                    const projectIndex = PROJECTS.indexOf(project);
+                    return (
+                        <ProjectCard
+                            key={project.title}
+                            project={project}
+                            onOpen={() => setSelectedIndex(projectIndex)}
+                        />
+                    );
+                })}
             </ul>
-            {PROJECTS.length > VISIBLE_PROJECTS ? (
+            {!filterStack && PROJECTS.length > VISIBLE_PROJECTS ? (
                 <SeeMoreButton
                     expanded={canCollapse}
                     label={hasMore ? "See more" : "See less"}
                     onClick={toggle}
+                />
+            ) : null}
+            {selectedProject && selectedIndex !== null ? (
+                <ProjectModal
+                    project={selectedProject}
+                    projectIndex={selectedIndex}
+                    totalProjects={PROJECTS.length}
+                    onClose={() => setSelectedIndex(null)}
+                    onStepProject={stepProject}
                 />
             ) : null}
         </Section>

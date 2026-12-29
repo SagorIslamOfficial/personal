@@ -1,4 +1,5 @@
 import {
+    Fragment,
     useCallback,
     useEffect,
     useId,
@@ -228,6 +229,18 @@ export default function Stack() {
     const activeName = pinMode ? (hovered ?? pinned) : hovered;
 
     useEffect(() => {
+        const onPinStack = (event: Event) => {
+            const name = (event as CustomEvent<StackName>).detail;
+            if (!name || !STACK_ITEM_BY_NAME[name]) return;
+            setPinMode(true);
+            setMeasured(true);
+            setPinned(name);
+        };
+        window.addEventListener("portfolio:pin-stack", onPinStack);
+        return () => window.removeEventListener("portfolio:pin-stack", onPinStack);
+    }, []);
+
+    useEffect(() => {
         if (!pinned) return;
         const onKey = (event: KeyboardEvent) => {
             if (event.key === "Escape") setPinned(null);
@@ -362,9 +375,45 @@ export default function Stack() {
                     </div>
                     <p className="stack-detail-desc">
                         {pinnedMeta.summary}
-                        {pinnedGroup.projects.length > 0
-                            ? ` Used in ${pinnedGroup.projects.join(", ")}.`
-                            : ""}
+                        {pinnedGroup.projects.length > 0 ? (
+                            <>
+                                {" Used in "}
+                                {pinnedGroup.projects.map((proj, index) => (
+                                    <Fragment key={proj.title}>
+                                        {index > 0 ? ", " : null}
+                                        <button
+                                            type="button"
+                                            className="stack-project-link"
+                                            onClick={() => {
+                                                window.dispatchEvent(
+                                                    new CustomEvent<number>("portfolio:open-project", {
+                                                        detail: proj.index,
+                                                    }),
+                                                );
+                                            }}
+                                        >
+                                            {proj.title}
+                                        </button>
+                                    </Fragment>
+                                ))}
+                                {". "}
+                                {pinnedGroup.projects.length > 1 ? (
+                                    <button
+                                        type="button"
+                                        className="stack-project-filter"
+                                        onClick={() => {
+                                            window.dispatchEvent(
+                                                new CustomEvent<string>("portfolio:filter-projects", {
+                                                    detail: pinnedMeta.name,
+                                                }),
+                                            );
+                                        }}
+                                    >
+                                        Filter in Projects
+                                    </button>
+                                ) : null}
+                            </>
+                        ) : null}
                     </p>
                 </div>
             ) : null}

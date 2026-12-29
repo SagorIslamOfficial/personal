@@ -230,11 +230,13 @@ export const STACK_META_BY_NAME: Record<string, StackNodeMeta> = Object.fromEntr
     STACK_NODES.map((node) => [node.name, node]),
 );
 
+export type ProjectRef = { title: string; index: number };
+
 export function getRelationshipGroup(activeName: StackName): {
     roles: Record<string, NodeRole>;
     edges: ActiveEdge[];
     parent?: StackName;
-    projects: string[];
+    projects: ProjectRef[];
 } {
     const meta = STACK_META_BY_NAME[activeName];
     const roles: Record<string, NodeRole> = { [activeName]: "focus" };
@@ -290,9 +292,11 @@ export function getRelationshipGroup(activeName: StackName): {
         }
     }
 
-    const projects = PROJECTS.filter((project) =>
-        project.stack.some((label) => label.toLowerCase() === activeName.toLowerCase()),
-    ).map((project) => project.title);
+    const projects: ProjectRef[] = PROJECTS.flatMap((project, index) =>
+        project.stack.some((label) => label.toLowerCase() === activeName.toLowerCase())
+            ? [{ title: project.title, index }]
+            : [],
+    );
 
     return {
         roles,
