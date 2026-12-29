@@ -82,4 +82,46 @@ describe("fetchSocialProfile", () => {
         assert.equal(second.cover, "https://pbs.twimg.com/profile_banners/1/2/1500x500");
         assert.equal(calls, 2);
     });
+
+    test("fetches Facebook mobile and desktop in parallel and merges fields from both", async () => {
+        let desktopStarted: () => void = () => {};
+        const desktopSignal = new Promise<void>((resolve) => {
+            desktopStarted = resolve;
+        });
+
+        globalThis.fetch = async (input) => {
+            const url = String(input);
+            if (url.startsWith("https://m.facebook.com/")) {
+                const sawDesktop = await Promise.race([
+                    desktopSignal.then(() => true),
+                    new Promise<boolean>((resolve) => setTimeout(() => resolve(false), 120)),
+                ]);
+                if (!sawDesktop) {
+                    return new Response("<html></html>", { status: 500 });
+                }
+                return new Response(
+                    `<html><head>
+                        <meta property="og:title" content="Muhammad Alamin Islam">
+                        <meta property="og:image" content="https://example.com/fb-avatar.jpg">
+                    </head><body>
+                        <div aria-label="Stamford University Bangladesh"></div>
+                    </body></html>`,
+                    { status: 200, headers: { "Content-Type": "text/html" } },
+                );
+            }
+            desktopStarted();
+            return new Response(
+                `<html><head></head><body>
+                    <img src="https://scontent.xx.fbcdn.net/v/t39.30808-6/cover.jpg" />
+                </body></html>`,
+                { status: 200, headers: { "Content-Type": "text/html" } },
+            );
+        };
+
+        const profile = await fetchSocialProfile("facebook");
+        assert.equal(profile.name, "Muhammad Alamin Islam");
+        assert.equal(profile.avatar, "https://example.com/fb-avatar.jpg");
+        assert.equal(profile.education, "Stamford University Bangladesh");
+        assert.equal(profile.cover, "https://scontent.xx.fbcdn.net/v/t39.30808-6/cover.jpg");
+    });
 });

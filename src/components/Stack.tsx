@@ -24,7 +24,7 @@ type Measure = { width: number; height: number; nodes: Record<string, NodeCircle
 
 const EMPTY_MEASURE: Measure = { width: 0, height: 0, nodes: {} };
 
-function useNodeCircles(containerRef: RefObject<HTMLDivElement | null>): Measure {
+function useNodeCircles(containerRef: RefObject<HTMLDivElement | null>, enabled: boolean): Measure {
     const [measure, setMeasure] = useState<Measure>(EMPTY_MEASURE);
 
     const recompute = useCallback(() => {
@@ -47,6 +47,7 @@ function useNodeCircles(containerRef: RefObject<HTMLDivElement | null>): Measure
     }, [containerRef]);
 
     useLayoutEffect(() => {
+        if (!enabled) return;
         recompute();
         const container = containerRef.current;
         if (!container || typeof ResizeObserver === "undefined") return;
@@ -57,7 +58,7 @@ function useNodeCircles(containerRef: RefObject<HTMLDivElement | null>): Measure
             observer.disconnect();
             window.removeEventListener("resize", recompute);
         };
-    }, [containerRef, recompute]);
+    }, [containerRef, enabled, recompute]);
 
     return measure;
 }
@@ -251,6 +252,7 @@ export default function Stack() {
     const [pinMode, setPinMode] = useState(true);
     const [hovered, setHovered] = useState<string | null>(null);
     const [pinned, setPinned] = useState<string | null>(null);
+    const [measured, setMeasured] = useState(false);
     const gridRef = useRef<HTMLDivElement>(null);
 
     const activeName = pinMode ? (hovered ?? pinned) : hovered;
@@ -268,11 +270,17 @@ export default function Stack() {
     const pinnedGroup = useMemo(() => (pinMode && pinned ? getRelationshipGroup(pinned) : null), [pinMode, pinned]);
 
     const accent = activeName ? STACK_META_BY_NAME[activeName]?.accent || null : null;
-    const gridMeasure = useNodeCircles(gridRef);
+    const gridMeasure = useNodeCircles(gridRef, measured);
 
-    const handleEnter = (name: string) => setHovered(name);
+    const handleEnter = (name: string) => {
+        setMeasured(true);
+        setHovered(name);
+    };
     const handleLeave = (name: string) => setHovered((current) => (current === name ? null : current));
-    const handleTogglePin = (name: string) => setPinned((current) => (current === name ? null : name));
+    const handleTogglePin = (name: string) => {
+        setMeasured(true);
+        setPinned((current) => (current === name ? null : name));
+    };
 
     const nodeClass = (name: string) => {
         const parts = ["stack-node-grid"];

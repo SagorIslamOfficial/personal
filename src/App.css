@@ -1,3 +1,21 @@
+@font-face {
+    font-family: "Inter";
+    font-style: normal;
+    font-weight: 500 600;
+    font-display: swap;
+    src: url("/fonts/inter-latin.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+    font-family: "Newsreader";
+    font-style: italic;
+    font-weight: 500;
+    font-display: swap;
+    src: url("/fonts/newsreader-italic-latin.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 :root {
     color-scheme: light;
     --bg: #fafaf9;
@@ -92,7 +110,6 @@ main {
     display: flex;
     flex-direction: column;
     gap: 5rem;
-    animation: appear 0.5s ease-out;
 }
 
 @media (width > 480px) {
@@ -1160,15 +1177,6 @@ section[id] {
 
 .project-item {
     min-width: 0;
-    animation: project-in 0.65s ease both;
-    animation-delay: calc(var(--i, 0) * 90ms);
-}
-
-@keyframes project-in {
-    from {
-        opacity: 0;
-        transform: translateY(18px);
-    }
 }
 
 .project-card {
@@ -1668,8 +1676,6 @@ section[id] {
         max-width 0.4s ease-out,
         border-radius 0.4s ease-out,
         box-shadow 0.4s ease-out;
-    animation: menu-in 0.6s 0.2s cubic-bezier(0.4, 0, 0.2, 1) backwards;
-    --menu-width: 45px;
 }
 
 .menu.is-open {
@@ -1699,30 +1705,6 @@ section[id] {
     }
 }
 
-@media (width > 480px) {
-    .menu {
-        --menu-width: 52px;
-    }
-}
-
-@keyframes menu-in {
-    0% {
-        width: var(--menu-width);
-        opacity: 0;
-        transform: scale(0.5);
-        pointer-events: none;
-    }
-    50% {
-        width: var(--menu-width);
-        opacity: 1;
-        transform: scale(1);
-    }
-    100% {
-        width: 100%;
-        pointer-events: none;
-    }
-}
-
 .menu-bar {
     display: flex;
     align-items: center;
@@ -1745,14 +1727,6 @@ section[id] {
     justify-content: space-between;
     padding: 0 0.375rem 0 0.5rem;
     white-space: nowrap;
-    animation: status-in 0.5s 0.6s cubic-bezier(0.4, 0, 0.2, 1) backwards;
-}
-
-@keyframes status-in {
-    from {
-        opacity: 0;
-        filter: blur(4px);
-    }
 }
 
 .menu-identity {
@@ -2154,6 +2128,16 @@ section[id] {
 .top-fade div:nth-child(2) {
     mask-image: linear-gradient(to bottom, #000 0%, #000 42%, transparent 100%);
     backdrop-filter: blur(8px);
+}
+
+@media (pointer: coarse) {
+    .menu {
+        background: color-mix(in srgb, var(--surface) 95%, transparent);
+        backdrop-filter: none;
+    }
+    .top-fade div:nth-child(2) {
+        display: none;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {

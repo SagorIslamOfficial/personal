@@ -1,4 +1,16 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
+import {
+    memo,
+    useCallback,
+    useEffect,
+    useImperativeHandle,
+    useLayoutEffect,
+    useMemo,
+    useRef,
+    useState,
+    type FormEvent,
+    type Ref,
+    type RefObject,
+} from "react";
 import { SITE, SOCIALS, type SocialKind } from "../data/portfolio";
 import { contributionWeeks, loadContributions, type ContributionData, type ContributionDay } from "../lib/contributions";
 import { hasSocialProfile, loadSocialProfile, type SocialProfile } from "../lib/social";
@@ -49,8 +61,8 @@ function ProfileImages({ data }: { data: SocialProfile }) {
     );
 }
 
-function GithubCard({ data }: { data: ContributionData }) {
-    const weeks = contributionWeeks(data);
+const GithubCard = memo(function GithubCard({ data }: { data: ContributionData }) {
+    const weeks = useMemo(() => contributionWeeks(data), [data]);
     const wrapRef = useRef<HTMLDivElement>(null);
     const [tip, setTip] = useState<{ text: string; left: number; top: number } | null>(null);
 
@@ -105,7 +117,7 @@ function GithubCard({ data }: { data: ContributionData }) {
             </div>
         </div>
     );
-}
+});
 
 function SocialCardBody({ kind, profile, contributions }: { kind: SocialKind; profile: SocialProfile | null; contributions: ContributionData | null }) {
     if (kind === "github") {
@@ -229,65 +241,38 @@ function SocialIcon({ kind }: { kind: SocialKind }) {
     return <XMark />;
 }
 
-export default function Hero() {
-    const emailWrap = useRef<HTMLDivElement>(null);
-    const copyBtnRef = useRef<HTMLButtonElement>(null);
+type ContactPopupHandle = { open: () => void };
+
+function ContactPopup({
+    ref,
+    emailWrapRef,
+    copyBtnRef,
+    onOpenChange,
+}: {
+    ref: Ref<ContactPopupHandle>;
+    emailWrapRef: RefObject<HTMLDivElement | null>;
+    copyBtnRef: RefObject<HTMLButtonElement | null>;
+    onOpenChange: (open: boolean) => void;
+}) {
     const previousFocusRef = useRef<HTMLElement | null>(null);
-    const socialsRef = useRef<HTMLDivElement>(null);
-    const cardRef = useRef<HTMLDivElement>(null);
-    const innerRef = useRef<HTMLDivElement>(null);
-    const [copied, setCopied] = useState(false);
-    const [contactOpen, setContactOpen] = useState(false);
-    const [contactLeaving, setContactLeaving] = useState(false);
-    const [contactBelow, setContactBelow] = useState(false);
+    const closeTimer = useRef(0);
+    const [open, setOpen] = useState(false);
+    const [leaving, setLeaving] = useState(false);
+    const [below, setBelow] = useState(false);
     const [form, setForm] = useState(EMPTY_FORM);
     const [status, setStatus] = useState("");
     const [statusError, setStatusError] = useState(false);
     const [sending, setSending] = useState(false);
-    const [cardKind, setCardKind] = useState<SocialKind | null>(null);
-    const [cardError, setCardError] = useState(false);
-    const [cardLeaving, setCardLeaving] = useState(false);
-    const [fly, setFly] = useState<"from-left" | "from-right" | "">("");
-    const [profiles, setProfiles] = useState<Partial<Record<SocialKind, SocialProfile>>>({});
-    const [contributions, setContributions] = useState<ContributionData | null>(null);
-    const cardIndex = useRef(-1);
-    const requestId = useRef(0);
-    const copyTimer = useRef(0);
-    const hideCardTimer = useRef(0);
-    const contactCloseTimer = useRef(0);
-    const cardCloseTimer = useRef(0);
 
     useEffect(() => {
         return () => {
-            window.clearTimeout(copyTimer.current);
-            window.clearTimeout(hideCardTimer.current);
-            window.clearTimeout(contactCloseTimer.current);
-            window.clearTimeout(cardCloseTimer.current);
+            window.clearTimeout(closeTimer.current);
         };
     }, []);
 
-    const copyEmail = async () => {
-        try {
-            await navigator.clipboard.writeText(SITE.email);
-        } catch {
-            const field = document.createElement("textarea");
-            field.value = SITE.email;
-            field.setAttribute("readonly", "");
-            field.style.position = "fixed";
-            field.style.left = "-9999px";
-            document.body.appendChild(field);
-            field.select();
-            document.execCommand("copy");
-            field.remove();
-        }
-        setCopied(true);
-        window.clearTimeout(copyTimer.current);
-        copyTimer.current = window.setTimeout(() => setCopied(false), 3000);
-    };
-
-    const openContact = () => {
-        window.clearTimeout(contactCloseTimer.current);
-        if (document.activeElement instanceof HTMLElement && !emailWrap.current?.contains(document.activeElement)) {
+    const openPopup = useCallback(() => {
+        window.clearTimeout(closeTimer.current);
+        if (document.activeElement instanceof HTMLElement && !emailWrapRef.current?.contains(document.activeElement)) {
             previousFocusRef.current = document.activeElement;
         }
         if (status && !statusError) {
@@ -295,21 +280,25 @@ export default function Hero() {
             setStatusError(false);
             setForm(EMPTY_FORM);
         }
-        const rect = emailWrap.current?.getBoundingClientRect();
-        setContactBelow(Boolean(rect && rect.top - 120 < 320));
-        setContactLeaving(false);
-        setContactOpen(true);
-    };
+        const rect = emailWrapRef.current?.getBoundingClientRect();
+        setBelow(Boolean(rect && rect.top - 120 < 320));
+        setLeaving(false);
+        setOpen(true);
+        onOpenChange(true);
+    }, [emailWrapRef, onOpenChange, status, statusError]);
 
-    const hideContact = useCallback(
+    useImperativeHandle(ref, () => ({ open: openPopup }), [openPopup]);
+
+    const hidePopup = useCallback(
         (options?: { reset?: boolean; restoreFocus?: boolean }) => {
             const shouldReset = options?.reset ?? (Boolean(status) && !statusError);
             const restoreFocus = options?.restoreFocus ?? false;
-            setContactLeaving(true);
-            window.clearTimeout(contactCloseTimer.current);
-            contactCloseTimer.current = window.setTimeout(() => {
-                setContactOpen(false);
-                setContactLeaving(false);
+            setLeaving(true);
+            window.clearTimeout(closeTimer.current);
+            closeTimer.current = window.setTimeout(() => {
+                setOpen(false);
+                setLeaving(false);
+                onOpenChange(false);
                 if (shouldReset) {
                     setStatus("");
                     setStatusError(false);
@@ -323,7 +312,7 @@ export default function Hero() {
                 }
             }, 150);
         },
-        [status, statusError],
+        [copyBtnRef, onOpenChange, status, statusError],
     );
 
     const submitContact = async (event: FormEvent<HTMLFormElement>) => {
@@ -366,6 +355,200 @@ export default function Hero() {
             setSending(false);
         }
     };
+
+    useEffect(() => {
+        if (!open) return;
+        const onPointerDown = (event: PointerEvent) => {
+            const wrap = emailWrapRef.current;
+            if (!wrap || wrap.contains(event.target as Node)) return;
+            if (sending) return;
+            if (status && !statusError) {
+                hidePopup();
+                return;
+            }
+            const hasDraft =
+                form.name.trim().length > 0 ||
+                form.email.trim().length > 0 ||
+                form.subject.trim().length > 0 ||
+                form.message.trim().length > 0;
+            if (hasDraft) return;
+            hidePopup();
+        };
+        const onKeyDown = (event: KeyboardEvent) => {
+            if (event.key !== "Escape" || sending) return;
+            event.preventDefault();
+            hidePopup({ restoreFocus: true });
+        };
+        document.addEventListener("pointerdown", onPointerDown);
+        document.addEventListener("keydown", onKeyDown);
+        return () => {
+            document.removeEventListener("pointerdown", onPointerDown);
+            document.removeEventListener("keydown", onKeyDown);
+        };
+    }, [open, sending, status, statusError, form, emailWrapRef, hidePopup]);
+
+    return (
+        <div
+            id="contact-popup"
+            className={`hover-card contact-popup${below ? " is-below" : ""}${leaving ? " is-leaving" : ""}`}
+            hidden={!open}
+        >
+            <div className="contact-inner">
+                <div className="contact-top">
+                    {status && !statusError ? (
+                        <span className="contact-top-spacer" aria-hidden="true" />
+                    ) : (
+                        <div className="contact-head">
+                            <strong>Send a message</strong>
+                        </div>
+                    )}
+                    <button
+                        type="button"
+                        className="contact-close"
+                        aria-label="Close"
+                        onClick={() => hidePopup({ restoreFocus: true })}
+                    >
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path
+                                d="M6 6l12 12M18 6L6 18"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2"
+                                strokeLinecap="round"
+                            />
+                        </svg>
+                    </button>
+                </div>
+                {status && !statusError ? (
+                    <p className="contact-sent" role="status" aria-live="polite">
+                        {status}
+                    </p>
+                ) : (
+                    <form id="contact-form" onSubmit={(event) => void submitContact(event)}>
+                        <label>
+                            Name
+                            <input
+                                name="name"
+                                type="text"
+                                autoComplete="name"
+                                placeholder="e.g. Amin Muhammad"
+                                maxLength={120}
+                                required
+                                value={form.name}
+                                onChange={(event) => setForm((current) => ({ ...current, name: event.target.value }))}
+                            />
+                        </label>
+                        <label>
+                            Email
+                            <input
+                                name="email"
+                                type="email"
+                                autoComplete="email"
+                                placeholder="e.g. amin@example.com"
+                                maxLength={254}
+                                required
+                                value={form.email}
+                                onChange={(event) => setForm((current) => ({ ...current, email: event.target.value }))}
+                            />
+                        </label>
+                        <label>
+                            Subject
+                            <input
+                                name="subject"
+                                type="text"
+                                placeholder="Regarding your project..."
+                                maxLength={200}
+                                required
+                                value={form.subject}
+                                onChange={(event) => setForm((current) => ({ ...current, subject: event.target.value }))}
+                            />
+                        </label>
+                        <label>
+                            Message
+                            <textarea
+                                name="message"
+                                rows={2}
+                                placeholder="Write your message here..."
+                                maxLength={5000}
+                                required
+                                value={form.message}
+                                onChange={(event) => setForm((current) => ({ ...current, message: event.target.value }))}
+                            />
+                        </label>
+                        <input
+                            className="contact-hp"
+                            name="website"
+                            type="text"
+                            tabIndex={-1}
+                            autoComplete="off"
+                            aria-hidden="true"
+                            value={form.website}
+                            onChange={(event) => setForm((current) => ({ ...current, website: event.target.value }))}
+                        />
+                        <button className="send-btn" type="submit" disabled={sending}>
+                            {sending ? "Sending..." : "Send message"}
+                        </button>
+                        {status && statusError ? (
+                            <p className="contact-status is-error" role="status" aria-live="polite">
+                                {status}
+                            </p>
+                        ) : null}
+                    </form>
+                )}
+            </div>
+        </div>
+    );
+}
+
+export default function Hero() {
+    const emailWrap = useRef<HTMLDivElement>(null);
+    const copyBtnRef = useRef<HTMLButtonElement>(null);
+    const contactRef = useRef<ContactPopupHandle>(null);
+    const socialsRef = useRef<HTMLDivElement>(null);
+    const cardRef = useRef<HTMLDivElement>(null);
+    const innerRef = useRef<HTMLDivElement>(null);
+    const [copied, setCopied] = useState(false);
+    const [contactOpen, setContactOpen] = useState(false);
+    const [cardKind, setCardKind] = useState<SocialKind | null>(null);
+    const [cardError, setCardError] = useState(false);
+    const [cardLeaving, setCardLeaving] = useState(false);
+    const [fly, setFly] = useState<"from-left" | "from-right" | "">("");
+    const [profiles, setProfiles] = useState<Partial<Record<SocialKind, SocialProfile>>>({});
+    const [contributions, setContributions] = useState<ContributionData | null>(null);
+    const cardIndex = useRef(-1);
+    const requestId = useRef(0);
+    const copyTimer = useRef(0);
+    const hideCardTimer = useRef(0);
+    const cardCloseTimer = useRef(0);
+
+    useEffect(() => {
+        return () => {
+            window.clearTimeout(copyTimer.current);
+            window.clearTimeout(hideCardTimer.current);
+            window.clearTimeout(cardCloseTimer.current);
+        };
+    }, []);
+
+    const copyEmail = async () => {
+        try {
+            await navigator.clipboard.writeText(SITE.email);
+        } catch {
+            const field = document.createElement("textarea");
+            field.value = SITE.email;
+            field.setAttribute("readonly", "");
+            field.style.position = "fixed";
+            field.style.left = "-9999px";
+            document.body.appendChild(field);
+            field.select();
+            document.execCommand("copy");
+            field.remove();
+        }
+        setCopied(true);
+        window.clearTimeout(copyTimer.current);
+        copyTimer.current = window.setTimeout(() => setCopied(false), 3000);
+    };
+
+    const openContact = () => contactRef.current?.open();
 
     const placeCard = (link: HTMLElement, instant: boolean) => {
         const card = cardRef.current;
@@ -438,37 +621,6 @@ export default function Hero() {
             cardIndex.current = -1;
         }, 150);
     };
-
-    useEffect(() => {
-        if (!contactOpen) return;
-        const onPointerDown = (event: PointerEvent) => {
-            const wrap = emailWrap.current;
-            if (!wrap || wrap.contains(event.target as Node)) return;
-            if (sending) return;
-            if (status && !statusError) {
-                hideContact();
-                return;
-            }
-            const hasDraft =
-                form.name.trim().length > 0 ||
-                form.email.trim().length > 0 ||
-                form.subject.trim().length > 0 ||
-                form.message.trim().length > 0;
-            if (hasDraft) return;
-            hideContact();
-        };
-        const onKeyDown = (event: KeyboardEvent) => {
-            if (event.key !== "Escape" || sending) return;
-            event.preventDefault();
-            hideContact({ restoreFocus: true });
-        };
-        document.addEventListener("pointerdown", onPointerDown);
-        document.addEventListener("keydown", onKeyDown);
-        return () => {
-            document.removeEventListener("pointerdown", onPointerDown);
-            document.removeEventListener("keydown", onKeyDown);
-        };
-    }, [contactOpen, sending, status, statusError, form, hideContact]);
 
     useEffect(() => {
         if (!cardKind) return;
@@ -545,117 +697,12 @@ export default function Hero() {
                     <span className="sr-only" role="status" aria-live="polite">
                         {copied ? "Email copied to clipboard" : ""}
                     </span>
-                    <div
-                        id="contact-popup"
-                        className={`hover-card contact-popup${contactBelow ? " is-below" : ""}${contactLeaving ? " is-leaving" : ""}`}
-                        hidden={!contactOpen}
-                    >
-                        <div className="contact-inner">
-                            <div className="contact-top">
-                                {status && !statusError ? (
-                                    <span className="contact-top-spacer" aria-hidden="true" />
-                                ) : (
-                                    <div className="contact-head">
-                                        <strong>Send a message</strong>
-                                    </div>
-                                )}
-                                <button
-                                    type="button"
-                                    className="contact-close"
-                                    aria-label="Close"
-                                    onClick={() => hideContact({ restoreFocus: true })}
-                                >
-                                    <svg viewBox="0 0 24 24" aria-hidden="true">
-                                        <path
-                                            d="M6 6l12 12M18 6L6 18"
-                                            fill="none"
-                                            stroke="currentColor"
-                                            strokeWidth="2"
-                                            strokeLinecap="round"
-                                        />
-                                    </svg>
-                                </button>
-                            </div>
-                            {status && !statusError ? (
-                                <p className="contact-sent" role="status" aria-live="polite">
-                                    {status}
-                                </p>
-                            ) : (
-                                <>
-                            <form id="contact-form" onSubmit={(event) => void submitContact(event)}>
-                                <label>
-                                    Name
-                                    <input
-                                        name="name"
-                                        type="text"
-                                        autoComplete="name"
-                                        placeholder="e.g. Amin Muhammad"
-                                        maxLength={120}
-                                        required
-                                        value={form.name}
-                                        onChange={(event) => setForm((current) => ({ ...current, name: event.target.value }))}
-                                    />
-                                </label>
-                                <label>
-                                    Email
-                                    <input
-                                        name="email"
-                                        type="email"
-                                        autoComplete="email"
-                                        placeholder="e.g. amin@example.com"
-                                        maxLength={254}
-                                        required
-                                        value={form.email}
-                                        onChange={(event) => setForm((current) => ({ ...current, email: event.target.value }))}
-                                    />
-                                </label>
-                                <label>
-                                    Subject
-                                    <input
-                                        name="subject"
-                                        type="text"
-                                        placeholder="Regarding your project..."
-                                        maxLength={200}
-                                        required
-                                        value={form.subject}
-                                        onChange={(event) => setForm((current) => ({ ...current, subject: event.target.value }))}
-                                    />
-                                </label>
-                                <label>
-                                    Message
-                                    <textarea
-                                        name="message"
-                                        rows={2}
-                                        placeholder="Write your message here..."
-                                        maxLength={5000}
-                                        required
-                                        value={form.message}
-                                        onChange={(event) => setForm((current) => ({ ...current, message: event.target.value }))}
-                                    />
-                                </label>
-                                <input
-                                    className="contact-hp"
-                                    name="website"
-                                    type="text"
-                                    tabIndex={-1}
-                                    autoComplete="off"
-                                    aria-hidden="true"
-                                    value={form.website}
-                                    onChange={(event) => setForm((current) => ({ ...current, website: event.target.value }))}
-                                />
-                                <button className="send-btn" type="submit" disabled={sending}>
-                                    {sending ? "Sending..." : "Send message"}
-                                </button>
-                                {status && statusError ? (
-                                    <p className="contact-status is-error" role="status" aria-live="polite">
-                                        {status}
-                                    </p>
-                                ) : null}
-                            </form>
-                                </>
-                            )}
-                        </div>
-                    </div>
+                    <ContactPopup
+                        ref={contactRef}
+                        emailWrapRef={emailWrap}
+                        copyBtnRef={copyBtnRef}
+                        onOpenChange={setContactOpen}
+                    />
                 </div>
                 <div
                     className="socials"

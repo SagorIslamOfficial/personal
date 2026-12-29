@@ -366,38 +366,31 @@ async function fetchFacebook(): Promise<LoadResult> {
         Accept: "text/html",
         "Accept-Language": "en-US,en;q=0.9",
     };
+    const desktopHeaders = {
+        "User-Agent": "facebookexternalhit/1.1",
+        Accept: "text/html",
+        "Accept-Language": "en-US,en;q=0.9",
+    };
     try {
-        let best: SocialProfile | null = null;
-        try {
-            const mobile = parseFacebook(
-                await fetchText(`https://m.facebook.com/${PROFILES.facebook}`, mobileHeaders, 4000),
-            );
-            if (facebookComplete(mobile)) return { cacheable: true, data: mobile };
-            best = mobile;
-        } catch {
-            // Fall through to desktop fetch
-        }
-        const desktop = parseFacebook(
-            await fetchText(
-                `https://www.facebook.com/${PROFILES.facebook}`,
-                {
-                    "User-Agent": "facebookexternalhit/1.1",
-                    Accept: "text/html",
-                    "Accept-Language": "en-US,en;q=0.9",
-                },
-                4000,
-            ),
-        );
+        const [mobileResult, desktopResult] = await Promise.allSettled([
+            fetchText(`https://m.facebook.com/${PROFILES.facebook}`, mobileHeaders, 4000).then(parseFacebook),
+            fetchText(`https://www.facebook.com/${PROFILES.facebook}`, desktopHeaders, 4000).then(parseFacebook),
+        ]);
+        const mobile = mobileResult.status === "fulfilled" ? mobileResult.value : null;
+        const desktop = desktopResult.status === "fulfilled" ? desktopResult.value : null;
+        if (!mobile && !desktop) throw new Error("Facebook profile missing");
+        if (mobile && facebookComplete(mobile)) return { cacheable: true, data: mobile };
         const merged: SocialProfile = {
-            ...desktop,
-            ...best,
-            name: best?.name || desktop.name,
-            avatar: best?.avatar || desktop.avatar,
-            cover: best?.cover || desktop.cover,
-            location: best?.location || desktop.location,
-            education: best?.education || desktop.education,
-            details: best?.details?.length ? best.details : desktop.details,
-            locked: Boolean(best?.locked || desktop.locked),
+            ...(desktop || fallbackProfile("facebook")),
+            ...(mobile || {}),
+            name: mobile?.name || desktop?.name || "",
+            avatar: mobile?.avatar || desktop?.avatar || "",
+            cover: mobile?.cover || desktop?.cover || "",
+            location: mobile?.location || desktop?.location || "",
+            hometown: mobile?.hometown || desktop?.hometown || "",
+            education: mobile?.education || desktop?.education || "",
+            details: mobile?.details?.length ? mobile.details : desktop?.details || [],
+            locked: Boolean(mobile?.locked || desktop?.locked),
         };
         if (!merged.name && !merged.avatar) throw new Error("Facebook profile missing");
         return { cacheable: facebookComplete(merged), data: merged };

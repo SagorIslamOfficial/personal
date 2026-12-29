@@ -1,4 +1,4 @@
-import { useRef, useState, type CSSProperties } from "react";
+import { useRef, useState } from "react";
 import { PROJECTS, VISIBLE_PROJECTS, type Project } from "../data/portfolio";
 import { DemoMark, GithubMark, ProjectsIcon } from "./icons";
 
@@ -49,7 +49,7 @@ function GalleryNotch({
     );
 }
 
-function ProjectCard({ project, index }: { project: Project; index: number }) {
+function ProjectCard({ project }: { project: Project }) {
     const [active, setActive] = useState(0);
     const total = project.images.length;
     const src = project.images[active] || project.images[0];
@@ -58,16 +58,16 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
     const step = (delta: number) => setActive((current) => wrapIndex(current + delta, total));
 
     return (
-        <li className="project-item" style={{ "--i": index } as CSSProperties}>
+        <li className="project-item">
             <article className="project-card">
                 <div className="project-media">
                     <img
                         className="project-image"
                         src={src}
                         alt={`${project.title}: ${label}`}
-                        width={960}
-                        height={540}
-                        loading={index < VISIBLE_PROJECTS ? "eager" : "lazy"}
+                        width={800}
+                        height={450}
+                        loading="lazy"
                         decoding="async"
                     />
                     <GalleryNotch index={active} total={total} label={label} onStep={step} />
@@ -133,8 +133,8 @@ export default function Projects() {
                 <h2>Projects</h2>
             </div>
             <ul className="project-grid">
-                {visible.map((project, index) => (
-                    <ProjectCard key={project.title} project={project} index={index} />
+                {visible.map((project) => (
+                    <ProjectCard key={project.title} project={project} />
                 ))}
             </ul>
             {PROJECTS.length > VISIBLE_PROJECTS ? (

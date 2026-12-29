@@ -245,7 +245,7 @@ export type Project = {
 };
 
 const preview = (slug: string) =>
-    [1, 2, 3, 4].map((index) => `/assets/images/projects/${slug}-${index}.jpg`);
+    [1, 2, 3, 4].map((index) => `/assets/images/projects/${slug}-${index}.webp`);
 
 export const PROJECTS: Project[] = [
     {
