@@ -227,6 +227,7 @@ main {
 .project-title-btn:focus-visible,
 .project-modal-nav button:focus-visible,
 .project-filter-pill:focus-visible,
+.section-anchor:focus-visible,
 .stack-project-link:focus-visible,
 .stack-project-filter:focus-visible {
     outline: 2px solid var(--fg);
@@ -895,6 +896,29 @@ main {
     margin: 0;
     font-size: 1rem;
     font-weight: 500;
+}
+
+.section-anchor {
+    border: 0;
+    border-radius: 0.3rem;
+    padding: 0 0.25rem;
+    background: transparent;
+    color: var(--muted);
+    font-size: 0.8125rem;
+    line-height: 1.25;
+    opacity: 0;
+    transition: opacity 0.15s ease, color 0.15s ease;
+}
+
+.section-title:hover .section-anchor,
+.section-anchor:focus-visible,
+.section-anchor.is-copied {
+    opacity: 1;
+}
+
+.section-anchor:hover,
+.section-anchor.is-copied {
+    color: var(--fg);
 }
 
 .jobs {
@@ -2392,6 +2416,7 @@ section[id] {
     .project-card,
     .project-image,
     .project-modal,
+    .section-anchor,
     .stack-edge,
     .stack-node-grid,
     .stack-node-icon,

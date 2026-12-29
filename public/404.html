@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <link rel="icon" type="image/png" href="/favicon.png" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <meta name="robots" content="noindex" />
+        <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
+        <link rel="preload" href="/fonts/newsreader-italic-latin.woff2" as="font" type="font/woff2" crossorigin />
+        <title>Page not found — Muhammad Alamin Islam</title>
+        <script>
+            (() => {
+                let stored = null;
+                try {
+                    stored = localStorage.getItem("theme");
+                } catch {
+                    stored = null;
+                }
+                const dark =
+                    stored === "dark" ||
+                    ((!stored || stored === "system") &&
+                        window.matchMedia("(prefers-color-scheme: dark)").matches);
+                document.documentElement.classList.toggle("dark", dark);
+            })();
+        </script>
+        <style>
+            @font-face {
+                font-family: "Inter";
+                font-style: normal;
+                font-weight: 500 600;
+                font-display: swap;
+                src: url("/fonts/inter-latin.woff2") format("woff2");
+            }
+            @font-face {
+                font-family: "Newsreader";
+                font-style: italic;
+                font-weight: 500;
+                font-display: swap;
+                src: url("/fonts/newsreader-italic-latin.woff2") format("woff2");
+            }
+            :root {
+                color-scheme: light;
+                --bg: #fafaf9;
+                --fg: #292524;
+                --muted: #78716c;
+                --border: rgb(28 25 23 / 12%);
+            }
+            .dark {
+                color-scheme: dark;
+                --bg: hsl(24 5% 10%);
+                --fg: #f5f5f4;
+                --muted: #a8a29e;
+                --border: rgb(250 250 249 / 12%);
+            }
+            * {
+                box-sizing: border-box;
+            }
+            body {
+                margin: 0;
+                min-height: 100dvh;
+                display: grid;
+                place-items: center;
+                padding: 2rem 1.25rem;
+                background: var(--bg);
+                color: var(--fg);
+                font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+                font-weight: 500;
+                line-height: 1.5;
+                -webkit-font-smoothing: antialiased;
+            }
+            main {
+                width: min(100%, 34rem);
+                display: flex;
+                flex-direction: column;
+                gap: 1.25rem;
+            }
+            .code {
+                margin: 0;
+                color: var(--muted);
+                font-size: 0.875rem;
+                font-variant-numeric: tabular-nums;
+            }
+            h1 {
+                margin: 0;
+                font-family: Newsreader, ui-serif, Georgia, serif;
+                font-size: 2rem;
+                font-style: italic;
+                font-weight: 500;
+                letter-spacing: -0.025em;
+                line-height: 1.2;
+            }
+            p {
+                margin: 0;
+                color: var(--muted);
+            }
+            .links {
+                display: flex;
+                flex-wrap: wrap;
+                align-items: center;
+                gap: 1rem;
+                padding-top: 0.5rem;
+            }
+            .primary {
+                display: inline-flex;
+                align-items: center;
+                border-radius: 999px;
+                padding: 0.5rem 1rem;
+                background: var(--fg);
+                color: var(--bg);
+                text-decoration: none;
+            }
+            .secondary {
+                color: var(--fg);
+                text-decoration: underline;
+                text-decoration-color: var(--border);
+                text-underline-offset: 3px;
+            }
+            .secondary:hover,
+            .secondary:focus-visible {
+                text-decoration-color: var(--fg);
+            }
+            a:focus-visible {
+                outline: 2px solid var(--fg);
+                outline-offset: 2px;
+                border-radius: 4px;
+            }
+        </style>
+    </head>
+    <body>
+        <main>
+            <p class="code">404</p>
+            <h1>Page not found</h1>
+            <p>The page you’re looking for doesn’t exist or may have been moved.</p>
+            <div class="links">
+                <a class="primary" href="/">Back to home</a>
+                <a class="secondary" href="/#projects">Projects</a>
+                <a
+                    class="secondary"
+                    href="https://drive.google.com/file/d/1nk0RAyqHqZMAqXlD8yzc_Hl_59s4iBxm/view?usp=sharing"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                >
+                    Resume
+                </a>
+            </div>
+        </main>
+    </body>
+</html>
