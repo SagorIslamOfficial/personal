@@ -13,7 +13,7 @@ export interface ContactEnv {
     CONTACT_EMAIL?: string;
     CONTACT_FROM?: string;
     CONTACT_FROM_NAME?: string;
-    /** Local Vite dev: Cloudflare REST API when the EMAIL binding is unavailable */
+    TURNSTILE_SECRET_KEY?: string;
     CLOUDFLARE_ACCOUNT_ID?: string;
     CLOUDFLARE_API_TOKEN?: string;
 }
@@ -24,6 +24,7 @@ export interface ContactPayload {
     subject: string;
     message: string;
     website?: string;
+    turnstileToken?: string;
 }
 
 export interface ContactOptions {
@@ -163,13 +164,38 @@ function parsePayload(raw: unknown): ContactPayload | null {
     ) {
         return null;
     }
+    const rawToken =
+        typeof record.turnstileToken === "string"
+            ? record.turnstileToken
+            : typeof record["cf-turnstile-response"] === "string"
+              ? record["cf-turnstile-response"]
+              : "";
     return {
         name: record.name.trim(),
         email: record.email.trim(),
         subject: record.subject.trim(),
         message: record.message.trim(),
         website: typeof record.website === "string" ? record.website.trim() : "",
+        turnstileToken: rawToken.trim(),
     };
+}
+
+async function verifyTurnstile(secret: string, token: string, clientIp?: string): Promise<boolean> {
+    if (!token) return false;
+    const body = new URLSearchParams({ secret, response: token });
+    if (clientIp?.trim()) body.set("remoteip", clientIp.trim());
+    try {
+        const response = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+            method: "POST",
+            headers: { "Content-Type": "application/x-www-form-urlencoded" },
+            body: body.toString(),
+            signal: AbortSignal.timeout(5000),
+        });
+        const payload = (await response.json().catch(() => null)) as { success?: boolean } | null;
+        return Boolean(response.ok && payload?.success);
+    } catch {
+        return false;
+    }
 }
 
 async function deliverEmail(env: ContactEnv, message: OutboundEmail): Promise<void> {
@@ -231,6 +257,18 @@ export async function sendContactMessage(
 
     if (isRateLimited(options?.clientIp)) {
         return { ok: false, status: 429, error: "Too many requests. Please try again later." };
+    }
+
+    const turnstileSecret = env.TURNSTILE_SECRET_KEY?.trim();
+    if (turnstileSecret) {
+        const verified = await verifyTurnstile(
+            turnstileSecret,
+            parsed.turnstileToken || "",
+            options?.clientIp,
+        );
+        if (!verified) {
+            return { ok: false, status: 403, error: "Verification failed. Please try again." };
+        }
     }
 
     const toEmail = (env.CONTACT_EMAIL || SITE_DEFAULTS.email).trim();

@@ -1893,6 +1893,65 @@ section[id] {
     justify-content: flex-end;
 }
 
+.shortcuts-modal {
+    width: min(32rem, calc(100vw - 2rem));
+}
+
+.shortcuts-groups {
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+}
+
+.shortcuts-group h3 {
+    margin: 0 0 0.5rem;
+    color: var(--muted);
+    font-size: 0.75rem;
+    font-weight: 500;
+}
+
+.shortcuts-group dl {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    margin: 0;
+}
+
+.shortcuts-group dl > div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    font-size: 0.875rem;
+}
+
+.shortcuts-group dt {
+    color: var(--fg);
+}
+
+.shortcuts-group dd {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.25rem;
+    margin: 0;
+}
+
+.shortcuts-group kbd {
+    display: inline-flex;
+    min-width: 1.35rem;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--border);
+    border-radius: 0.3rem;
+    padding: 0.1rem 0.35rem;
+    background: color-mix(in srgb, var(--fg) 4%, transparent);
+    color: var(--muted);
+    font-family: inherit;
+    font-size: 0.72rem;
+    line-height: 1.25;
+}
+
 .footer {
     align-items: center;
     gap: 1rem;

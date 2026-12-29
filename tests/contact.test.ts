@@ -156,6 +156,51 @@ describe("sendContactMessage", () => {
         assert.equal(sent[0].subject, "[Portfolio] Hello");
         assert.deepEqual(sent[0].replyTo, { email: "amin@example.com", name: "Amin" });
     });
+
+    test("rejects missing Turnstile token when TURNSTILE_SECRET_KEY is configured", async () => {
+        const { env, sent } = makeEnv({ TURNSTILE_SECRET_KEY: "test-secret" });
+        const result = await sendContactMessage(env, VALID, { clientIp: "198.51.100.20" });
+        assert.equal(result.ok, false);
+        if (!result.ok) assert.equal(result.status, 403);
+        assert.equal(sent.length, 0);
+    });
+
+    test("verifies Turnstile token with Cloudflare siteverify when configured", async () => {
+        const realFetch = globalThis.fetch;
+        let seenBody = "";
+        globalThis.fetch = async (input, init) => {
+            assert.equal(String(input), "https://challenges.cloudflare.com/turnstile/v0/siteverify");
+            seenBody = String(init?.body || "");
+            const valid = seenBody.includes("response=good-token");
+            return new Response(JSON.stringify({ success: valid }), {
+                status: 200,
+                headers: { "Content-Type": "application/json" },
+            });
+        };
+        try {
+            const { env, sent } = makeEnv({ TURNSTILE_SECRET_KEY: "test-secret" });
+            const bad = await sendContactMessage(
+                env,
+                { ...VALID, turnstileToken: "bad-token" },
+                { clientIp: "198.51.100.21" },
+            );
+            assert.equal(bad.ok, false);
+            if (!bad.ok) assert.equal(bad.status, 403);
+            assert.equal(sent.length, 0);
+
+            const good = await sendContactMessage(
+                env,
+                { ...VALID, turnstileToken: "good-token" },
+                { clientIp: "198.51.100.22" },
+            );
+            assert.equal(good.ok, true);
+            assert.equal(sent.length, 1);
+            assert.ok(seenBody.includes("secret=test-secret"));
+            assert.ok(seenBody.includes("remoteip=198.51.100.22"));
+        } finally {
+            globalThis.fetch = realFetch;
+        }
+    });
 });
 
 describe("contact request guards", () => {

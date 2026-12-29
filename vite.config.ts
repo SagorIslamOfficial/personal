@@ -82,6 +82,7 @@ function apiPlugin(root: string): Plugin {
                         CONTACT_EMAIL: process.env.CONTACT_EMAIL,
                         CONTACT_FROM: process.env.CONTACT_FROM,
                         CONTACT_FROM_NAME: process.env.CONTACT_FROM_NAME,
+                        TURNSTILE_SECRET_KEY: process.env.TURNSTILE_SECRET_KEY,
                         CLOUDFLARE_ACCOUNT_ID: process.env.CLOUDFLARE_ACCOUNT_ID,
                         CLOUDFLARE_API_TOKEN: process.env.CLOUDFLARE_API_TOKEN,
                     },

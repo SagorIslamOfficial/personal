@@ -8,6 +8,7 @@ import Menu from "./components/Menu";
 import Notes from "./components/Notes";
 import OpenSource from "./components/OpenSource";
 import Projects from "./components/Projects";
+import { ShortcutsModal } from "./components/ShortcutsModal";
 import Stack from "./components/Stack";
 
 export function App() {
@@ -33,6 +34,7 @@ export function App() {
                 <hr className="wave" aria-hidden="true" />
                 <Footer />
             </main>
+            <ShortcutsModal />
         </>
     );
 }
