@@ -12,19 +12,63 @@ import {
 } from "./icons";
 
 const SECTIONS = [
-    { id: "hero", label: "Home", icon: <HomeIcon /> },
-    { id: "experience", label: "Experience", icon: <ExperienceIcon /> },
-    { id: "projects", label: "Projects", icon: <ProjectsIcon /> },
-    { id: "stack", label: "Stack", icon: <StackIcon /> },
+    { id: "hero", label: "Home", shortcut: "1", icon: <HomeIcon /> },
+    { id: "experience", label: "Experience", shortcut: "2", icon: <ExperienceIcon /> },
+    { id: "projects", label: "Projects", shortcut: "3", icon: <ProjectsIcon /> },
+    { id: "stack", label: "Stack", shortcut: "4", icon: <StackIcon /> },
 ];
 
-const THEMES: { id: Theme; label: string; icon: ReactNode }[] = [
-    { id: "light", label: "Light", icon: <LightIcon /> },
-    { id: "dark", label: "Dark", icon: <DarkIcon /> },
-    { id: "system", label: "System", icon: <SystemIcon /> },
+const THEMES: { id: Theme; label: string; shortcut: string; icon: ReactNode }[] = [
+    { id: "light", label: "Light", shortcut: "L", icon: <LightIcon /> },
+    { id: "dark", label: "Dark", shortcut: "D", icon: <DarkIcon /> },
+    { id: "system", label: "System", shortcut: "S", icon: <SystemIcon /> },
 ];
 
 const ITEM_COUNT = SECTIONS.length + THEMES.length;
+const ACTIVE_OFFSET_PX = 180;
+
+function readHashSection(): string {
+    const hash = window.location.hash.slice(1);
+    return SECTIONS.some((section) => section.id === hash) ? hash : "hero";
+}
+
+function sectionUrl(id: string): string {
+    const base = `${window.location.pathname}${window.location.search}`;
+    return id === "hero" ? base : `${base}#${id}`;
+}
+
+function syncUrl(id: string, mode: "push" | "replace") {
+    const next = sectionUrl(id);
+    const current = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+    if (next === current) return;
+    if (mode === "push") window.history.pushState(null, "", next);
+    else window.history.replaceState(null, "", next);
+}
+
+function detectActiveSection(): string {
+    if (window.scrollY < 40) return "hero";
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) {
+        return SECTIONS[SECTIONS.length - 1].id;
+    }
+    let current = "hero";
+    for (const section of SECTIONS) {
+        const el = document.getElementById(section.id);
+        if (el && el.getBoundingClientRect().top <= ACTIVE_OFFSET_PX) {
+            current = section.id;
+        }
+    }
+    return current;
+}
+
+function scrollToSectionElement(id: string, behavior: ScrollBehavior) {
+    if (id === "hero") {
+        window.scrollTo({ top: 0, behavior });
+        return;
+    }
+    const target = document.getElementById(id);
+    if (!target) return;
+    window.scrollTo({ top: Math.max(target.offsetTop - 150, 0), behavior });
+}
 
 function prefersReducedMotion() {
     return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -36,6 +80,7 @@ export default function Menu() {
     const [open, setOpen] = useState(false);
     const [shown, setShown] = useState(false);
     const [theme, setTheme] = useState<Theme>(() => readTheme());
+    const [activeSection, setActiveSection] = useState<string>(() => readHashSection());
     const [selected, setSelected] = useState(0);
     const [status, setStatus] = useState(0);
     const [leaving, setLeaving] = useState<number | null>(null);
@@ -44,12 +89,16 @@ export default function Menu() {
     const busyTimer = useRef(0);
     const openTimer = useRef(0);
     const closeTimer = useRef(0);
+    const scrollLockUntil = useRef(0);
     const openRef = useRef(false);
+    const activeSectionRef = useRef(activeSection);
     const selectedRef = useRef(selected);
     const openFrom = useRef({ height: 0, pad: 0, opacity: 0 });
     const finishOpenRef = useRef<() => void>(() => {});
     const toggleMenuRef = useRef<() => void>(() => {});
     const closeMenuRef = useRef<() => void>(() => {});
+    const scrollToIdRef = useRef<(id: string) => void>(() => {});
+    const chooseThemeRef = useRef<(next: Theme) => void>(() => {});
     const [motion, setMotion] = useState<"open" | "close" | null>(null);
 
     useEffect(() => {
@@ -80,6 +129,51 @@ export default function Menu() {
         };
         media.addEventListener("change", onChange);
         return () => media.removeEventListener("change", onChange);
+    }, []);
+
+    useEffect(() => {
+        const initial = readHashSection();
+        if (initial !== "hero") {
+            scrollLockUntil.current = Date.now() + 200;
+            scrollToSectionElement(initial, "auto");
+        }
+
+        let raf = 0;
+        const update = () => {
+            raf = 0;
+            if (Date.now() < scrollLockUntil.current) return;
+            const next = detectActiveSection();
+            if (next !== activeSectionRef.current) {
+                activeSectionRef.current = next;
+                setActiveSection(next);
+            }
+            syncUrl(next, "replace");
+        };
+
+        const onScroll = () => {
+            if (raf) return;
+            raf = window.requestAnimationFrame(update);
+        };
+
+        const onPopState = () => {
+            const next = readHashSection();
+            scrollLockUntil.current = Date.now() + (prefersReducedMotion() ? 0 : 750);
+            activeSectionRef.current = next;
+            setActiveSection(next);
+            scrollToSectionElement(next, prefersReducedMotion() ? "auto" : "smooth");
+        };
+
+        window.addEventListener("scroll", onScroll, { passive: true });
+        window.addEventListener("resize", onScroll, { passive: true });
+        window.addEventListener("popstate", onPopState);
+        window.addEventListener("hashchange", onPopState);
+        return () => {
+            if (raf) window.cancelAnimationFrame(raf);
+            window.removeEventListener("scroll", onScroll);
+            window.removeEventListener("resize", onScroll);
+            window.removeEventListener("popstate", onPopState);
+            window.removeEventListener("hashchange", onPopState);
+        };
     }, []);
 
     const clearPanelVars = () => {
@@ -147,7 +241,11 @@ export default function Menu() {
         openRef.current = true;
         setOpen(true);
         setShown(true);
-        setSelected(window.innerWidth < 480 ? -1 : 0);
+        const activeIndex = Math.max(
+            SECTIONS.findIndex((section) => section.id === activeSectionRef.current),
+            0,
+        );
+        setSelected(window.innerWidth < 480 ? -1 : activeIndex);
         setMotion(prefersReducedMotion() ? null : "open");
     };
 
@@ -190,20 +288,13 @@ export default function Menu() {
         }, 400);
     };
 
-    useEffect(() => {
-        finishOpenRef.current = finishOpen;
-        selectedRef.current = selected;
-        toggleMenuRef.current = toggleMenu;
-        closeMenuRef.current = closeMenu;
-    });
-
     const scrollToId = (id: string) => {
-        const target = document.getElementById(id);
-        if (!target) return;
-        window.scrollTo({
-            top: target.offsetTop - 150,
-            behavior: prefersReducedMotion() ? "auto" : "smooth",
-        });
+        const behavior = prefersReducedMotion() ? "auto" : "smooth";
+        scrollLockUntil.current = Date.now() + (behavior === "auto" ? 0 : 750);
+        activeSectionRef.current = id;
+        setActiveSection(id);
+        syncUrl(id, "push");
+        scrollToSectionElement(id, behavior);
         closeMenu();
     };
 
@@ -213,6 +304,16 @@ export default function Menu() {
     };
 
     useEffect(() => {
+        finishOpenRef.current = finishOpen;
+        activeSectionRef.current = activeSection;
+        selectedRef.current = selected;
+        toggleMenuRef.current = toggleMenu;
+        closeMenuRef.current = closeMenu;
+        scrollToIdRef.current = scrollToId;
+        chooseThemeRef.current = chooseTheme;
+    });
+
+    useEffect(() => {
         const onKey = (event: KeyboardEvent) => {
             const isMac = modKey === "⌘";
             if (event.key.toLowerCase() === "k" && (isMac ? event.metaKey : event.ctrlKey)) {
@@ -220,7 +321,6 @@ export default function Menu() {
                 toggleMenuRef.current();
                 return;
             }
-            if (!openRef.current) return;
             const target = event.target as HTMLElement | null;
             const isEditable =
                 target instanceof HTMLInputElement ||
@@ -228,6 +328,24 @@ export default function Menu() {
                 target instanceof HTMLSelectElement ||
                 Boolean(target?.isContentEditable);
             if (isEditable) return;
+
+            if (!event.metaKey && !event.ctrlKey && !event.altKey && !event.shiftKey) {
+                const key = event.key.toLowerCase();
+                const section = SECTIONS.find((item) => item.shortcut.toLowerCase() === key);
+                if (section) {
+                    event.preventDefault();
+                    scrollToIdRef.current(section.id);
+                    return;
+                }
+                const matchedTheme = THEMES.find((item) => item.shortcut.toLowerCase() === key);
+                if (matchedTheme) {
+                    event.preventDefault();
+                    chooseThemeRef.current(matchedTheme.id);
+                    return;
+                }
+            }
+
+            if (!openRef.current) return;
             if (event.key === "Escape") {
                 event.preventDefault();
                 closeMenuRef.current();
@@ -362,13 +480,16 @@ export default function Menu() {
                 {SECTIONS.map((section, index) => (
                     <button
                         key={section.id}
-                        className={`menu-item${selected === index ? " is-selected" : ""}`}
+                        className={`menu-item${activeSection === section.id ? " is-active" : ""}${selected === index ? " is-selected" : ""}`}
                         data-menu-item
                         type="button"
+                        aria-current={activeSection === section.id ? "location" : undefined}
                         onMouseEnter={() => setSelected(index)}
                         onClick={() => scrollToId(section.id)}
                     >
-                        {section.icon} {section.label}
+                        {section.icon}
+                        <span>{section.label}</span>
+                        <kbd className="menu-item-kbd">{section.shortcut}</kbd>
                     </button>
                 ))}
                 <hr className="menu-rule" />
@@ -377,13 +498,16 @@ export default function Menu() {
                     {THEMES.map((item, index) => (
                         <button
                             key={item.id}
-                            className={`menu-item${theme === item.id ? " is-active" : ""}${selected === index + 4 ? " is-selected" : ""}`}
+                            className={`menu-item${theme === item.id ? " is-active" : ""}${selected === index + SECTIONS.length ? " is-selected" : ""}`}
                             data-menu-item
                             type="button"
-                            onMouseEnter={() => setSelected(index + 4)}
+                            aria-pressed={theme === item.id}
+                            onMouseEnter={() => setSelected(index + SECTIONS.length)}
                             onClick={() => chooseTheme(item.id)}
                         >
-                            {item.icon} {item.label}
+                            {item.icon}
+                            <span>{item.label}</span>
+                            <kbd className="menu-item-kbd">{item.shortcut}</kbd>
                         </button>
                     ))}
                 </div>

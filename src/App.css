@@ -1019,8 +1019,8 @@ main {
     color: var(--fg);
 }
 
-#projects {
-    scroll-margin-top: 7rem;
+section[id] {
+    scroll-margin-top: 9.5rem;
 }
 
 @media (width >= 40rem) {
@@ -1755,6 +1755,27 @@ main {
     outline: 1px solid var(--border);
 }
 
+.menu-item-kbd {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    margin-left: auto;
+    min-width: 1.35rem;
+    border-radius: 0.3rem;
+    padding: 0.15rem 0.35rem;
+    background: color-mix(in srgb, var(--fg) 5%, transparent);
+    color: var(--muted);
+    font-family: inherit;
+    font-size: 0.75rem;
+    line-height: 1;
+}
+
+@media (width >= 40rem) {
+    .menu-item-kbd {
+        display: inline-flex;
+    }
+}
+
 .theme-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -1763,6 +1784,12 @@ main {
 
 .theme-grid .menu-item {
     justify-content: center;
+    gap: 0.35rem;
+    padding-inline: 0.4rem;
+}
+
+.theme-grid .menu-item-kbd {
+    margin-left: 0;
 }
 
 .menu-safe {
