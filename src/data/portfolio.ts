@@ -60,42 +60,46 @@ export type Job = {
 
 export const JOBS: Job[] = [
     {
-        period: "Jan 2026 - Present, Dhaka",
-        role: "Full Stack Developer at",
+        period: "Jan 2026 - Jun 2026, Dhaka",
+        role: "Full-Stack Laravel Developer at",
         company: "bPlugins",
         companyUrl: "https://bplugins.com/",
         logo: "/assets/companies/bplugins.png",
         bullets: [
             {
-                text: "Build and maintain WordPress plugins and related product features.",
-                tip: "Plugin work for products used across WordPress.org.",
+                text: "Built a custom ERP demo for platinumys.com using Laravel, React, Inertia, and MySQL.",
+                tip: "End-to-end product work spanning database design, APIs, and frontend flows.",
             },
             {
-                text: "Work across PHP, Laravel, React, and WordPress in a product team.",
-                tip: "Day-to-day work spans backend, frontend, and WordPress plugin delivery.",
+                text: "Designed the UI and managed DevOps infrastructure, including CI/CD pipelines.",
+                tip: "Handled interface design alongside deployment automation.",
             },
         ],
-        stack: chips("PHP", "Laravel", "WordPress", "React"),
-        extraStack: chips("TypeScript", "JavaScript", "MySQL", "Git"),
+        stack: chips("Laravel", "React", "Inertia", "MySQL"),
+        extraStack: chips("PHP", "TypeScript", "JavaScript", "Git"),
     },
     {
         period: "Nov 2024 - Nov 2025, Dhaka",
-        role: "Junior Web Developer at",
+        role: "Web Developer at",
         company: "ThemeXpert",
         companyUrl: "https://www.themexpert.com/",
         logo: "/assets/companies/themexpert.png",
         bullets: [
             {
-                text: "Developed and maintained WordPress plugins and product features.",
-                tip: "Plugin and product work for shipped WordPress features.",
+                text: "Built and shipped new WordPress plugins meeting WordPress.org and ThemeForest standards.",
+                tip: "ConversWP (PixelYourSite), Trust Badges, Image SEO AI, and Gutenberg Blocks.",
             },
             {
-                text: "Worked with PHP, WordPress, and React on shipped products.",
-                tip: "Frontend and WordPress work shipped with the product team.",
+                text: "Maintained WP Smart Pay (WooCommerce & EDD), Edumodo Theme, and WidgetKit (Free/Pro).",
+                tip: "Fixed bugs, shipped new features, and improved existing products.",
+            },
+            {
+                text: "Created Joomla templates, Quix Builder elements, internal tools, and handled customer support.",
+                tip: "Built tooling for ThemeXpert and ThriveDesk alongside technical support.",
             },
         ],
         stack: chips("PHP", "WordPress", "React", "Git"),
-        extraStack: chips("JavaScript", "MySQL", "Tailwind"),
+        extraStack: chips("JavaScript", "MySQL", "Tailwind", "Figma"),
     },
     {
         period: "Jan 2024 - Apr 2024, Dhaka",
@@ -105,8 +109,12 @@ export const JOBS: Job[] = [
         logo: "/assets/companies/adency.png",
         bullets: [
             {
-                text: "Built web features for client and product work.",
-                tip: "Client and product web features built during the role.",
+                text: "Developed core CRUD workflows for a new Laravel HR management system.",
+                tip: "Built the initial HR management application from scratch.",
+            },
+            {
+                text: "Maintained existing apps for stability and performance, and provided internal IT support.",
+                tip: "Bug fixes, performance optimization, and cross-department IT support.",
             },
         ],
         stack: chips("PHP", "Laravel", "MySQL", "JavaScript"),
@@ -114,15 +122,23 @@ export const JOBS: Job[] = [
     },
     {
         period: "Sep 2022 - Jun 2023, Dhaka",
-        role: "Full Stack Web Developer at a Laravel startup",
+        role: "Full Stack Web Developer at a startup investment company",
         bullets: [
             {
-                text: "Built Laravel applications and REST APIs.",
-                tip: "Application and API work on Laravel projects.",
+                text: "Built and redesigned Laravel sites with custom dashboards, debugging, and security hardening.",
+                tip: "Handled development, bug fixes, and final production releases.",
+            },
+            {
+                text: "Managed server security and deployments using GitHub and SSH.",
+                tip: "Maintained local and remote deployment workflows and performance.",
+            },
+            {
+                text: "Customized Elementor WordPress sites and designed website layouts in Figma.",
+                tip: "Delivered demo, office, and client websites.",
             },
         ],
         stack: chips("Laravel", "PHP", "MySQL", "JavaScript"),
-        extraStack: chips("Git"),
+        extraStack: chips("WordPress", "Figma", "Git"),
     },
 ];
 

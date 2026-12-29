@@ -142,6 +142,25 @@ main {
     color: var(--fg);
 }
 
+.lede a {
+    color: var(--fg);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, var(--fg) 30%, transparent);
+    text-underline-offset: 3px;
+    transition: text-decoration-color 0.15s ease;
+}
+
+.lede a:hover,
+.lede a:focus-visible {
+    text-decoration-color: var(--fg);
+}
+
+.lede a:focus-visible {
+    border-radius: 2px;
+    outline: 2px solid var(--fg);
+    outline-offset: 2px;
+}
+
 .contact-row {
     position: relative;
     z-index: 2;

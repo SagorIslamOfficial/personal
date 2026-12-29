@@ -493,17 +493,25 @@ export default function Hero() {
             <h1>{SITE.name} (Sagor)</h1>
             <div className="lede">
                 <p>
-                    👋 Hey! I'm a <strong>full-stack developer</strong> with 4+ years of experience, building with
-                    Laravel, PHP, React, and WordPress plugins. Based in <strong>Dhaka, Bangladesh 🇧🇩</strong>, I&nbsp;work{" "}
-                    <strong>remotely</strong>.
+                    👋 Hey! I'm a <strong>full-stack developer</strong> with 4+ years of experience building with
+                    Laravel, PHP, React, WordPress, Shopify, and AI tools. Based in <strong>Dhaka, Bangladesh 🇧🇩</strong>,
+                    I'm interested in working <strong>remotely and locally</strong>.
                 </p>
                 <p>
-                    I currently work at <strong>bPlugins</strong>, shipping WordPress plugins used by a large
-                    WordPress.org audience. I like building complete products, from APIs to interfaces.
+                    Most recently at <strong>bPlugins</strong>, I built a full-stack Laravel, React, and Inertia{" "}
+                    <a
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        href="https://platinumys-erp.sagorislam.dev/"
+                    >
+                        ERP
+                    </a>{" "}
+                    product, from UI and APIs to DevOps and CI/CD. Previously at <strong>ThemeXpert</strong>, I
+                    shipped WordPress plugins, tools, and Joomla templates for a global audience.
                 </p>
                 <p>
-                    On the side, I create and maintain ⭐ <strong>open-source</strong> projects on GitHub, including a
-                    Laravel contribution to the framework ecosystem.
+                    On the side, I create ⭐ <strong>open-source</strong> projects and contribute to the ecosystem,
+                    with merged PRs in <strong>Laravel</strong> (Pail, Docs) and <strong>JetBrains</strong>.
                 </p>
             </div>
             <div className="contact-row">
