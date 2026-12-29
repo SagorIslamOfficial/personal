@@ -947,19 +947,58 @@ main {
     text-wrap: pretty;
 }
 
-.bullets li::before {
+.bullets > li::before {
     content: "-";
     margin-right: 0.45rem;
 }
 
-.bullets li[data-tip] {
+.bullet-label {
+    color: var(--fg);
+    font-weight: 500;
+}
+
+.bullet-link {
+    color: var(--fg);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, var(--fg) 28%, transparent);
+    text-underline-offset: 3px;
+    transition: text-decoration-color 0.15s ease;
+}
+
+.bullet-link:hover,
+.bullet-link:focus-visible {
+    text-decoration-color: var(--fg);
+}
+
+.bullet-link:focus-visible {
+    border-radius: 2px;
+    outline: 2px solid var(--fg);
+    outline-offset: 2px;
+}
+
+.sub-bullets {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    margin: 0.25rem 0 0.15rem 1.05rem;
+    padding: 0;
+    list-style: none;
+}
+
+.sub-bullets li::before {
+    content: "•";
+    margin-right: 0.45rem;
+    color: color-mix(in srgb, var(--muted) 75%, transparent);
+}
+
+.bullets > li[data-tip] {
     position: relative;
     width: fit-content;
     cursor: help;
 }
 
-.bullets li[data-tip]:hover::after,
-.bullets li[data-tip]:focus-visible::after {
+.bullets > li[data-tip]:hover::after,
+.bullets > li[data-tip]:focus-visible::after {
     content: attr(data-tip);
     position: absolute;
     left: 0;

@@ -59,98 +59,178 @@ function chips(...names: string[]): StackItem[] {
     });
 }
 
+export type TextPart = string | { text: string; href: string };
+
+export type JobBullet = {
+    label?: string;
+    parts: TextPart[];
+    tip?: string;
+    subBullets?: { label?: string; parts: TextPart[] }[];
+};
+
 export type Job = {
     period: string;
     role: string;
     company?: string;
     companyUrl?: string;
     logo?: string;
-    bullets: { text: string; tip: string }[];
+    bullets: JobBullet[];
     stack: StackItem[];
     extraStack: StackItem[];
 };
 
 export const JOBS: Job[] = [
     {
-        period: "Jan 2026 - Jun 2026, Dhaka",
+        period: "Jan 2026 - Jun 2026 · Uttara, Dhaka",
         role: "Full-Stack Laravel Developer at",
         company: "bPlugins",
         companyUrl: "https://bplugins.com/",
         logo: "/assets/companies/bplugins.png",
         bullets: [
             {
-                text: "Built a custom ERP demo for platinumys.com using Laravel, React, Inertia, and MySQL.",
-                tip: "End-to-end product work spanning database design, APIs, and frontend flows.",
+                parts: [
+                    "Completed a custom ",
+                    { text: "ERP (demo)", href: "https://platinumys-erp.sagorislam.dev/" },
+                    " for ",
+                    { text: "platinumys.com", href: "https://platinumys.com/" },
+                    " using Laravel, React.js, Inertia.js, and MySQL.",
+                ],
+                tip: "End-to-end ERP demo spanning backend, database, and React UI.",
             },
             {
-                text: "Designed the UI and managed DevOps infrastructure, including CI/CD pipelines.",
+                parts: ["Designed the UI and managed the DevOps infrastructure, including the CI/CD pipeline."],
                 tip: "Handled interface design alongside deployment automation.",
             },
         ],
         stack: chips("Laravel", "React", "Inertia", "MySQL"),
-        extraStack: chips("PHP", "TypeScript", "JavaScript", "Git"),
+        extraStack: chips("PHP", "TypeScript", "JavaScript", "DevOps", "CI/CD", "Git"),
     },
     {
-        period: "Nov 2024 - Nov 2025, Dhaka",
-        role: "Web Developer at",
+        period: "Nov 2024 - Nov 2025 · Shyamoli, Dhaka",
+        role: "Web Developer (WP Plugin & Joomla) at",
         company: "ThemeXpert",
         companyUrl: "https://www.themexpert.com/",
         logo: "/assets/companies/themexpert.png",
         bullets: [
             {
-                text: "Built and shipped new WordPress plugins meeting WordPress.org and ThemeForest standards.",
-                tip: "ConversWP (PixelYourSite), Trust Badges, Image SEO AI, and Gutenberg Blocks.",
+                label: "WordPress:",
+                parts: [
+                    "Main responsibilities include building new plugins, fixing issues, and implementing new features in existing plugins.",
+                ],
+                subBullets: [
+                    {
+                        label: "Existing:",
+                        parts: [
+                            { text: "WP Smart Pay (WOO & EDD)", href: "https://wpsmartpay.com/" },
+                            ", ",
+                            {
+                                text: "Edumodo Theme",
+                                href: "https://themeforest.net/item/edumodo-allinone-lms-education-theme-for-wordpress/20973202",
+                            },
+                            ", ",
+                            {
+                                text: "WidgetKit (Free/Pro)",
+                                href: "https://wordpress.org/plugins/widgetkit-for-elementor/",
+                            },
+                            ".",
+                        ],
+                    },
+                    {
+                        label: "New:",
+                        parts: [
+                            "ConversWP (",
+                            { text: "PixelYourSite", href: "https://www.pixelyoursite.com/" },
+                            "), ",
+                            { text: "Trust Badges", href: "https://wordpress.org/plugins/trust-badges/" },
+                            ", Image SEO AI, and Gutenberg Blocks.",
+                        ],
+                    },
+                ],
             },
             {
-                text: "Maintained WP Smart Pay (WooCommerce & EDD), Edumodo Theme, and WidgetKit (Free/Pro).",
-                tip: "Fixed bugs, shipped new features, and improved existing products.",
+                label: "Joomla:",
+                parts: [
+                    "Creating new templates, custom layouts with unique UI designs, and developing new elements for the ",
+                    { text: "Quix Builder", href: "https://www.themexpert.com/quix-pagebuilder" },
+                    ".",
+                ],
             },
             {
-                text: "Created Joomla templates, Quix Builder elements, internal tools, and handled customer support.",
-                tip: "Built tooling for ThemeXpert and ThriveDesk alongside technical support.",
+                label: "Tools:",
+                parts: [
+                    "Building small tools for ThemeXpert and ",
+                    { text: "ThriveDesk Tools", href: "https://www.thrivedesk.com/tools/" },
+                    ".",
+                ],
+            },
+            {
+                label: "Technical Support Engineer:",
+                parts: ["Providing support to customers regarding products."],
             },
         ],
-        stack: chips("PHP", "WordPress", "React", "Git"),
-        extraStack: chips("JavaScript", "MySQL", "Tailwind", "Joomla", "Figma"),
+        stack: chips("PHP", "WordPress", "Joomla", "React"),
+        extraStack: chips("JavaScript", "MySQL", "Tailwind", "Bootstrap", "CSS", "Figma", "Git"),
     },
     {
-        period: "Jan 2024 - Apr 2024, Dhaka",
-        role: "Web Developer at",
+        period: "Jan 2024 - Apr 2024 · Middle Badda, Dhaka",
+        role: "Web Developer (Laravel) at",
         company: "Adency Limited",
         companyUrl: "https://adency.co/",
         logo: "/assets/companies/adency.png",
         bullets: [
             {
-                text: "Developed core CRUD workflows for a new Laravel HR management system.",
-                tip: "Built the initial HR management application from scratch.",
-            },
-            {
-                text: "Maintained existing apps for stability and performance, and provided internal IT support.",
-                tip: "Bug fixes, performance optimization, and cross-department IT support.",
+                label: "Key responsibility:",
+                parts: [
+                    "Developed a new HR management software, improved existing applications, and provided IT support across all departments.",
+                ],
+                subBullets: [
+                    {
+                        label: "New Software:",
+                        parts: [
+                            "Built an HR management system from scratch, including most of the CRUD functionalities.",
+                        ],
+                    },
+                    {
+                        label: "Existing Software:",
+                        parts: [
+                            "Fixed and maintained existing software, ensuring stability, improved performance, and feature optimization.",
+                        ],
+                    },
+                ],
             },
         ],
         stack: chips("PHP", "Laravel", "MySQL", "JavaScript"),
-        extraStack: chips("Git"),
+        extraStack: chips("REST API", "CSS", "Bootstrap", "Git"),
     },
     {
-        period: "Sep 2022 - Jun 2023, Dhaka",
-        role: "Full Stack Web Developer at a startup investment company",
+        period: "Sep 2022 - Jun 2023 · Dhanmondi, Dhaka",
+        role: "Full Stack Web Developer at a Startup Investment Company",
         bullets: [
             {
-                text: "Built and redesigned Laravel sites with custom dashboards, debugging, and security hardening.",
-                tip: "Handled development, bug fixes, and final production releases.",
+                label: "Development:",
+                parts: [
+                    "Created new websites using Laravel with a custom dashboard, strong security measures, and redesigned existing sites. Performed bug identification, debugging, and final release.",
+                ],
             },
             {
-                text: "Managed server security and deployments using GitHub and SSH.",
-                tip: "Maintained local and remote deployment workflows and performance.",
+                label: "Server:",
+                parts: [
+                    "Managed server security and performance, utilizing GitHub and SSH for seamless local and remote deployments.",
+                ],
             },
             {
-                text: "Customized Elementor WordPress sites and designed website layouts in Figma.",
-                tip: "Delivered demo, office, and client websites.",
+                label: "WordPress:",
+                parts: [
+                    "Developed and customized WordPress websites using Elementor and premium plugins, while also resolving performance issues.",
+                ],
+            },
+            {
+                label: "Design:",
+                parts: ["Designed demo, office, and client websites using Figma (basic proficiency)."],
             },
         ],
         stack: chips("Laravel", "PHP", "MySQL", "JavaScript"),
-        extraStack: chips("WordPress", "Figma", "Git"),
+        extraStack: chips("WordPress", "VPS", "CSS", "Figma", "Git"),
     },
 ];
 
