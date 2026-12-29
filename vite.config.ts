@@ -3,9 +3,10 @@ import path from "node:path";
 import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 import {
+    MAX_BODY_BYTES,
     contactResultToResponse,
+    isAllowedContactRequest,
     sendContactMessage,
-    type ContactPayload,
 } from "./functions/lib/sendContactMessage.ts";
 import { fetchSocialProfile, type SocialProfile } from "./functions/lib/socialProfile.ts";
 
@@ -23,21 +24,49 @@ function loadDevVars(root: string) {
     }
 }
 
+function readHeader(value: string | string[] | undefined): string | undefined {
+    return Array.isArray(value) ? value[0] : value;
+}
+
 function readJsonBody(
-    req: NodeJS.ReadableStream,
+    req: NodeJS.ReadableStream & { resume?: () => void },
 ): Promise<unknown> {
     return new Promise((resolve, reject) => {
         const chunks: Buffer[] = [];
-        req.on("data", (chunk: Buffer) => chunks.push(chunk));
+        let size = 0;
+        let settled = false;
+        req.on("data", (chunk: Buffer) => {
+            if (settled) return;
+            size += chunk.length;
+            if (size > MAX_BODY_BYTES) {
+                settled = true;
+                req.resume?.();
+                const error = new Error("Request body too large") as Error & { status: number };
+                error.status = 413;
+                reject(error);
+                return;
+            }
+            chunks.push(chunk);
+        });
         req.on("end", () => {
+            if (settled) return;
+            settled = true;
+            const text = Buffer.concat(chunks).toString("utf8");
+            if (!text.trim()) {
+                reject(new SyntaxError("Empty request body"));
+                return;
+            }
             try {
-                const text = Buffer.concat(chunks).toString("utf8");
-                resolve(text ? JSON.parse(text) : {});
+                resolve(JSON.parse(text));
             } catch (error) {
                 reject(error);
             }
         });
-        req.on("error", reject);
+        req.on("error", (error) => {
+            if (settled) return;
+            settled = true;
+            reject(error);
+        });
     });
 }
 
@@ -47,7 +76,12 @@ function contactApi(root: string): Plugin {
             use: (
                 route: string,
                 handler: (
-                    req: NodeJS.ReadableStream & { method?: string },
+                    req: NodeJS.ReadableStream & {
+                        method?: string;
+                        headers?: Record<string, string | string[] | undefined>;
+                        socket?: { remoteAddress?: string };
+                        resume?: () => void;
+                    },
                     res: {
                         statusCode: number;
                         setHeader: (key: string, value: string) => void;
@@ -66,8 +100,42 @@ function contactApi(root: string): Plugin {
                     res.end(JSON.stringify({ error: "Method not allowed" }));
                     return;
                 }
+                const guard = isAllowedContactRequest({
+                    contentType: readHeader(req.headers?.["content-type"]),
+                    origin: readHeader(req.headers?.origin),
+                    host: readHeader(req.headers?.host),
+                });
+                if (!guard.ok) {
+                    res.statusCode = guard.status;
+                    res.setHeader("Content-Type", "application/json");
+                    res.end(JSON.stringify({ error: guard.error }));
+                    return;
+                }
+                let payload: unknown;
                 try {
-                    const payload = (await readJsonBody(req)) as ContactPayload;
+                    payload = await readJsonBody(req);
+                } catch (error) {
+                    const status =
+                        typeof error === "object" && error && "status" in error
+                            ? Number(error.status) || 400
+                            : error instanceof SyntaxError
+                              ? 400
+                              : 500;
+                    res.statusCode = status;
+                    res.setHeader("Content-Type", "application/json");
+                    res.end(
+                        JSON.stringify({
+                            error:
+                                status === 413
+                                    ? "Request body too large"
+                                    : status === 400
+                                      ? "Invalid JSON body"
+                                      : "Internal Server Error",
+                        }),
+                    );
+                    return;
+                }
+                try {
                     const result = await sendContactMessage(
                         {
                             CONTACT_EMAIL: process.env.CONTACT_EMAIL,
@@ -77,20 +145,17 @@ function contactApi(root: string): Plugin {
                             CLOUDFLARE_API_TOKEN: process.env.CLOUDFLARE_API_TOKEN,
                         },
                         payload,
+                        { clientIp: req.socket?.remoteAddress },
                     );
                     const response = contactResultToResponse(result);
                     res.statusCode = response.status;
                     response.headers.forEach((value, key) => res.setHeader(key, value));
                     res.end(await response.text());
                 } catch (error) {
+                    console.error("Contact middleware error:", error);
                     res.statusCode = 500;
                     res.setHeader("Content-Type", "application/json");
-                    res.end(
-                        JSON.stringify({
-                            error: "Internal Server Error",
-                            details: error instanceof Error ? error.message : "Invalid request body",
-                        }),
-                    );
+                    res.end(JSON.stringify({ error: "Internal Server Error" }));
                 }
             })();
         });

@@ -26,9 +26,8 @@ function toRestAddress(value: string | EmailAddress): ApiAddress {
     return value.email;
 }
 
-function toRestRecipients(value: string | EmailAddress): ApiAddress | ApiAddress[] {
-    const normalized = toRestAddress(value);
-    return Array.isArray(normalized) ? normalized : [normalized];
+function toRestRecipients(value: string | EmailAddress): ApiAddress[] {
+    return [toRestAddress(value)];
 }
 
 export async function sendViaCloudflareRest(
@@ -52,6 +51,7 @@ export async function sendViaCloudflareRest(
                 text: message.text,
                 ...(message.replyTo ? { reply_to: toRestAddress(message.replyTo) } : {}),
             }),
+            signal: AbortSignal.timeout(10_000),
         },
     );
 

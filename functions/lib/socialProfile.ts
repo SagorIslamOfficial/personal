@@ -38,7 +38,7 @@ const PROFILES: Record<SocialNetwork, string> = {
 
 const FALLBACK_AVATAR = "https://sagorislam.dev/assets/images/avatar.jpg";
 
-function fallbackProfile(network: Exclude<SocialNetwork, "facebook">): SocialProfile {
+function fallbackProfile(network: SocialNetwork): SocialProfile {
     if (network === "x") {
         return {
             network: "x",
@@ -53,6 +53,17 @@ function fallbackProfile(network: Exclude<SocialNetwork, "facebook">): SocialPro
             followers: null,
             posts: null,
             verified: false,
+        };
+    }
+    if (network === "facebook") {
+        return {
+            network: "facebook",
+            name: "Muhammad Alamin Islam",
+            handle: `@${PROFILES.facebook}`,
+            location: "Dhaka, Bangladesh",
+            avatar: FALLBACK_AVATAR,
+            cover: "",
+            url: `https://www.facebook.com/${PROFILES.facebook}`,
         };
     }
     return {
@@ -83,24 +94,38 @@ const BN_DIGITS: Record<string, string> = {
     "৯": "9",
 };
 
+const NAMED_ENTITIES: Record<string, string> = {
+    amp: "&",
+    quot: '"',
+    apos: "'",
+    nbsp: "\u00a0",
+    lt: "<",
+    gt: ">",
+};
+
 function decode(value: string) {
-    return String(value || "")
-        .replace(/&amp;/g, "&")
-        .replace(/&quot;/g, '"')
-        .replace(/&#064;/g, "@")
-        .replace(/&#x([0-9a-f]+);/gi, (_, hex: string) => String.fromCodePoint(parseInt(hex, 16)))
-        .replace(/&#(\d+);/g, (_, num: string) => String.fromCodePoint(Number(num)))
-        .replace(/&lt;/g, "<")
-        .replace(/&gt;/g, ">");
+    return String(value || "").replace(
+        /&(#x[0-9a-f]+|#\d+|amp|quot|apos|nbsp|lt|gt);/gi,
+        (match, entity: string) => {
+            if (entity[0] === "#") {
+                const code =
+                    entity[1].toLowerCase() === "x"
+                        ? Number.parseInt(entity.slice(2), 16)
+                        : Number.parseInt(entity.slice(1), 10);
+                return code >= 0 && code <= 0x10ffff ? String.fromCodePoint(code) : match;
+            }
+            return NAMED_ENTITIES[entity.toLowerCase()] ?? match;
+        },
+    );
 }
 
 function meta(html: string, property: string) {
     const pattern = new RegExp(
-        `<meta[^>]+(?:property|name)="${property}"[^>]+content="([^"]*)"|<meta[^>]+content="([^"]*)"[^>]+(?:property|name)="${property}"`,
+        `<meta[^>]+(?:property|name)=["']${property}["'][^>]+content=(?:"([^"]*)"|'([^']*)')|<meta[^>]+content=(?:"([^"]*)"|'([^']*)')[^>]+(?:property|name)=["']${property}["']`,
         "i",
     );
     const match = html.match(pattern);
-    return decode(match?.[1] || match?.[2] || "");
+    return decode(match?.[1] || match?.[2] || match?.[3] || match?.[4] || "");
 }
 
 function latinDigits(value: string) {
@@ -108,7 +133,7 @@ function latinDigits(value: string) {
 }
 
 function englishStat(value: string) {
-    const text = latinDigits(decode(value)).replace(/\s+/g, " ").trim();
+    const text = latinDigits(value).replace(/\s+/g, " ").trim();
     if (!text) return "";
     const followers = text.match(/^([\d,.]+)\s*(?:হা|k|K)?\s*(?:অনুসারী|followers?)$/i);
     if (followers) {
@@ -123,11 +148,11 @@ function englishStat(value: string) {
     return text;
 }
 
-async function fetchText(url: string, headers: Record<string, string>) {
+async function fetchText(url: string, headers: Record<string, string>, timeoutMs = 8000) {
     const response = await fetch(url, {
         headers,
         redirect: "follow",
-        signal: AbortSignal.timeout(8000),
+        signal: AbortSignal.timeout(timeoutMs),
     });
     if (!response.ok) {
         throw new Error(`Fetch failed (${response.status})`);
@@ -161,7 +186,12 @@ function firstMatch(html: string, pattern: RegExp) {
     return decode(match?.[1] || "").trim();
 }
 
-async function fetchX(): Promise<SocialProfile> {
+interface LoadResult {
+    data: SocialProfile;
+    cacheable: boolean;
+}
+
+async function fetchX(): Promise<LoadResult> {
     try {
         const response = await fetch(`https://api.fxtwitter.com/${PROFILES.x}`, {
             headers: { Accept: "application/json", "User-Agent": "Mozilla/5.0" },
@@ -192,26 +222,34 @@ async function fetchX(): Promise<SocialProfile> {
         }
         const user = payload.user;
         const avatar = String(user.avatar_url || "").replace("_normal.", "_400x400.");
-        const banner = user.banner_url ? `${user.banner_url}/1500x500` : "";
+        const rawBanner = user.banner_url || "";
+        const banner = rawBanner
+            ? /\/\d+x\d+$/.test(rawBanner) || rawBanner.includes("?")
+                ? rawBanner
+                : `${rawBanner}/1500x500`
+            : "";
         return {
-            network: "x",
-            name: user.name || "",
-            handle: `@${user.screen_name}`,
-            bio: user.description || "",
-            location: user.location || "",
-            website: user.website?.display_url || "",
-            websiteUrl: user.website?.url || "",
-            joined: joinedLabel(user.joined || ""),
-            following: user.following ?? null,
-            followers: user.followers ?? null,
-            posts: user.tweets ?? null,
-            verified: Boolean(user.verification?.verified),
-            avatar,
-            cover: banner,
-            url: user.url || `https://x.com/${PROFILES.x}`,
+            cacheable: true,
+            data: {
+                network: "x",
+                name: user.name || "",
+                handle: `@${user.screen_name}`,
+                bio: user.description || "",
+                location: user.location || "",
+                website: user.website?.display_url || "",
+                websiteUrl: user.website?.url || "",
+                joined: joinedLabel(user.joined || ""),
+                following: user.following ?? null,
+                followers: user.followers ?? null,
+                posts: user.tweets ?? null,
+                verified: Boolean(user.verification?.verified),
+                avatar,
+                cover: banner,
+                url: user.url || `https://x.com/${PROFILES.x}`,
+            },
         };
     } catch {
-        return fallbackProfile("x");
+        return { cacheable: false, data: fallbackProfile("x") };
     }
 }
 
@@ -221,7 +259,7 @@ function linkedInHead(html: string) {
 }
 
 function linkedInDetails(description: string) {
-    const text = latinDigits(decode(description));
+    const text = latinDigits(description);
     const parts = text
         .split(/[·•]/)
         .map((part) => part.trim())
@@ -253,7 +291,7 @@ function linkedInDetails(description: string) {
     return { about, location, followers, connections, company, school };
 }
 
-async function fetchLinkedIn(): Promise<SocialProfile> {
+async function fetchLinkedIn(): Promise<LoadResult> {
     try {
         const html = await fetchText(`https://www.linkedin.com/in/${PROFILES.linkedin}`, {
             "User-Agent": "facebookexternalhit/1.1",
@@ -262,26 +300,29 @@ async function fetchLinkedIn(): Promise<SocialProfile> {
         });
         const head = linkedInHead(html);
         const title = meta(head, "og:title");
-        const name = title.replace(/\s*[|\-–].*$/, "").trim() || "Muhammad Alamin Islam";
+        const name = title.replace(/\s*[|\-–].*$/, "").trim();
         const description = meta(head, "og:description");
         const details = linkedInDetails(description);
         const avatar = meta(head, "og:image");
         if (!name && !avatar) throw new Error("LinkedIn profile missing");
         return {
-            network: "linkedin",
-            name,
-            location: details.location,
-            followers: details.followers || "",
-            connections: details.connections || "",
-            about: details.about,
-            company: details.company,
-            school: details.school,
-            avatar: avatar || FALLBACK_AVATAR,
-            cover: "",
-            url: `https://www.linkedin.com/in/${PROFILES.linkedin}`,
+            cacheable: true,
+            data: {
+                network: "linkedin",
+                name: name || "Muhammad Alamin Islam",
+                location: details.location,
+                followers: details.followers || "",
+                connections: details.connections || "",
+                about: details.about,
+                company: details.company,
+                school: details.school,
+                avatar: avatar || FALLBACK_AVATAR,
+                cover: "",
+                url: `https://www.linkedin.com/in/${PROFILES.linkedin}`,
+            },
         };
     } catch {
-        return fallbackProfile("linkedin");
+        return { cacheable: false, data: fallbackProfile("linkedin") };
     }
 }
 
@@ -318,40 +359,51 @@ function facebookComplete(profile: SocialProfile | null) {
     return Boolean(profile?.name && profile.avatar && profile.cover && (profile.education || profile.details?.length));
 }
 
-async function fetchFacebook(): Promise<SocialProfile> {
+async function fetchFacebook(): Promise<LoadResult> {
     const mobileHeaders = {
         "User-Agent":
             "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1",
         Accept: "text/html",
         "Accept-Language": "en-US,en;q=0.9",
     };
-    let best: SocialProfile | null = null;
-    for (let attempt = 0; attempt < 2; attempt += 1) {
-        const html = await fetchText(`https://m.facebook.com/${PROFILES.facebook}`, mobileHeaders);
-        const profile = parseFacebook(html);
-        if (!best || facebookComplete(profile)) best = profile;
-        if (facebookComplete(profile)) return profile;
+    try {
+        let best: SocialProfile | null = null;
+        try {
+            const mobile = parseFacebook(
+                await fetchText(`https://m.facebook.com/${PROFILES.facebook}`, mobileHeaders, 4000),
+            );
+            if (facebookComplete(mobile)) return { cacheable: true, data: mobile };
+            best = mobile;
+        } catch {
+            // Fall through to desktop fetch
+        }
+        const desktop = parseFacebook(
+            await fetchText(
+                `https://www.facebook.com/${PROFILES.facebook}`,
+                {
+                    "User-Agent": "facebookexternalhit/1.1",
+                    Accept: "text/html",
+                    "Accept-Language": "en-US,en;q=0.9",
+                },
+                4000,
+            ),
+        );
+        const merged: SocialProfile = {
+            ...desktop,
+            ...best,
+            name: best?.name || desktop.name,
+            avatar: best?.avatar || desktop.avatar,
+            cover: best?.cover || desktop.cover,
+            location: best?.location || desktop.location,
+            education: best?.education || desktop.education,
+            details: best?.details?.length ? best.details : desktop.details,
+            locked: Boolean(best?.locked || desktop.locked),
+        };
+        if (!merged.name && !merged.avatar) throw new Error("Facebook profile missing");
+        return { cacheable: facebookComplete(merged), data: merged };
+    } catch {
+        return { cacheable: false, data: fallbackProfile("facebook") };
     }
-    const desktop = parseFacebook(
-        await fetchText(`https://www.facebook.com/${PROFILES.facebook}`, {
-            "User-Agent": "facebookexternalhit/1.1",
-            Accept: "text/html",
-            "Accept-Language": "en-US,en;q=0.9",
-        }),
-    );
-    const merged: SocialProfile = {
-        ...desktop,
-        ...best,
-        name: best?.name || desktop.name,
-        avatar: best?.avatar || desktop.avatar,
-        cover: best?.cover || desktop.cover,
-        location: best?.location || desktop.location,
-        education: best?.education || desktop.education,
-        details: best?.details?.length ? best.details : desktop.details,
-        locked: Boolean(best?.locked || desktop.locked),
-    };
-    if (!merged.name && !merged.avatar) throw new Error("Facebook profile missing");
-    return merged;
 }
 
 function isSocialNetwork(network: string): network is SocialNetwork {
@@ -367,8 +419,8 @@ export async function fetchSocialProfile(network: string): Promise<SocialProfile
     const cached = cache.get(network);
     if (cached && Date.now() - cached.at < CACHE_MS) return cached.data;
     const loaders = { x: fetchX, linkedin: fetchLinkedIn, facebook: fetchFacebook };
-    const data = await loaders[network]();
-    if (network !== "facebook" || facebookComplete(data)) {
+    const { data, cacheable } = await loaders[network]();
+    if (cacheable) {
         cache.set(network, { at: Date.now(), data });
     }
     return data;

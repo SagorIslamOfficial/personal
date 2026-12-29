@@ -24,6 +24,8 @@ const THEMES: { id: Theme; label: string; icon: ReactNode }[] = [
     { id: "system", label: "System", icon: <SystemIcon /> },
 ];
 
+const ITEM_COUNT = SECTIONS.length + THEMES.length;
+
 function prefersReducedMotion() {
     return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
@@ -37,13 +39,17 @@ export default function Menu() {
     const [selected, setSelected] = useState(0);
     const [status, setStatus] = useState(0);
     const [leaving, setLeaving] = useState<number | null>(null);
-    const modKey = /Mac|iPhone|iPad|iPod/.test(navigator.platform) ? "⌘" : "Ctrl";
+    const modKey = /Mac|iPhone|iPad|iPod/i.test(navigator.userAgent) ? "⌘" : "Ctrl";
     const busy = useRef(false);
+    const busyTimer = useRef(0);
     const openTimer = useRef(0);
     const closeTimer = useRef(0);
     const openRef = useRef(false);
+    const selectedRef = useRef(selected);
     const openFrom = useRef({ height: 0, pad: 0, opacity: 0 });
     const finishOpenRef = useRef<() => void>(() => {});
+    const toggleMenuRef = useRef<() => void>(() => {});
+    const closeMenuRef = useRef<() => void>(() => {});
     const [motion, setMotion] = useState<"open" | "close" | null>(null);
 
     useEffect(() => {
@@ -51,17 +57,19 @@ export default function Menu() {
     }, []);
 
     useEffect(() => {
+        let leavingTimer = 0;
         const timer = window.setInterval(() => {
             if (document.hidden || openRef.current) return;
             setStatus((current) => {
                 setLeaving(current);
                 return (current + 1) % 4;
             });
+            window.clearTimeout(leavingTimer);
+            leavingTimer = window.setTimeout(() => setLeaving(null), 600);
         }, 4000);
-        const clearLeaving = window.setInterval(() => setLeaving(null), 4500);
         return () => {
             window.clearInterval(timer);
-            window.clearInterval(clearLeaving);
+            window.clearTimeout(leavingTimer);
         };
     }, []);
 
@@ -165,22 +173,37 @@ export default function Menu() {
     }, [motion, shown]);
 
     useEffect(() => {
-        finishOpenRef.current = finishOpen;
-    });
+        return () => {
+            window.clearTimeout(busyTimer.current);
+            window.clearTimeout(openTimer.current);
+            window.clearTimeout(closeTimer.current);
+        };
+    }, []);
 
     const toggleMenu = () => {
         busy.current = true;
         if (openRef.current) closeMenu();
         else openMenu();
-        window.setTimeout(() => {
+        window.clearTimeout(busyTimer.current);
+        busyTimer.current = window.setTimeout(() => {
             busy.current = false;
         }, 400);
     };
 
+    useEffect(() => {
+        finishOpenRef.current = finishOpen;
+        selectedRef.current = selected;
+        toggleMenuRef.current = toggleMenu;
+        closeMenuRef.current = closeMenu;
+    });
+
     const scrollToId = (id: string) => {
         const target = document.getElementById(id);
         if (!target) return;
-        window.scrollTo({ top: target.offsetTop - 150, behavior: "smooth" });
+        window.scrollTo({
+            top: target.offsetTop - 150,
+            behavior: prefersReducedMotion() ? "auto" : "smooth",
+        });
         closeMenu();
     };
 
@@ -194,31 +217,39 @@ export default function Menu() {
             const isMac = modKey === "⌘";
             if (event.key.toLowerCase() === "k" && (isMac ? event.metaKey : event.ctrlKey)) {
                 event.preventDefault();
-                toggleMenu();
+                toggleMenuRef.current();
                 return;
             }
             if (!openRef.current) return;
+            const target = event.target as HTMLElement | null;
+            const isEditable =
+                target instanceof HTMLInputElement ||
+                target instanceof HTMLTextAreaElement ||
+                target instanceof HTMLSelectElement ||
+                Boolean(target?.isContentEditable);
+            if (isEditable) return;
             if (event.key === "Escape") {
                 event.preventDefault();
-                closeMenu();
+                closeMenuRef.current();
             }
             if (event.key === "ArrowDown" || event.key === "j") {
                 event.preventDefault();
-                setSelected((current) => (current + 1 + 7) % 7);
+                setSelected((current) => (current + 1 + ITEM_COUNT) % ITEM_COUNT);
             }
             if (event.key === "ArrowUp" || (event.key === "k" && !event.metaKey && !event.ctrlKey)) {
                 event.preventDefault();
-                setSelected((current) => (current - 1 + 7) % 7);
+                setSelected((current) => (current - 1 + ITEM_COUNT) % ITEM_COUNT);
             }
             if (event.key === "Enter") {
                 event.preventDefault();
                 const items = [...(panelRef.current?.querySelectorAll<HTMLElement>("[data-menu-item]") || [])];
-                const item = items[selected < 0 ? 0 : selected];
+                const current = selectedRef.current;
+                const item = items[current < 0 ? 0 : current];
                 item?.click();
             }
         };
         const onClick = (event: MouseEvent) => {
-            if (!menuRef.current?.contains(event.target as Node)) closeMenu();
+            if (!menuRef.current?.contains(event.target as Node)) closeMenuRef.current();
         };
         window.addEventListener("keydown", onKey);
         document.addEventListener("click", onClick);
@@ -226,16 +257,16 @@ export default function Menu() {
             window.removeEventListener("keydown", onKey);
             document.removeEventListener("click", onClick);
         };
-    });
+    }, [modKey]);
 
     const statusClass = (index: number) =>
         `status-item${status === index ? " is-current" : ""}${leaving === index ? " is-leaving" : ""}`;
 
     return (
-        <div
+        <nav
             ref={menuRef}
             className={`menu${open ? " is-open" : ""}`}
-            role="presentation"
+            aria-label="Primary"
             onMouseEnter={() => {
                 if (!busy.current && window.matchMedia("(pointer: fine)").matches) openMenu();
             }}
@@ -245,10 +276,9 @@ export default function Menu() {
         >
             <div
                 className="menu-bar"
-                role="presentation"
                 onClick={(event) => {
+                    if ((event.target as Element).closest("a, button")) return;
                     if (window.matchMedia("(pointer: fine)").matches && window.innerWidth >= 640) return;
-                    event.preventDefault();
                     toggleMenu();
                 }}
             >
@@ -292,22 +322,32 @@ export default function Menu() {
                             </span>
                         </span>
                     </div>
-                    <svg className="menu-bars" viewBox="0 0 24 24" width="1.2em" height="1.2em" aria-hidden="true">
-                        <path
-                            fill="none"
-                            stroke="currentColor"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth="1.5"
-                            d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"
-                        />
-                    </svg>
-                    <kbd className="menu-kbd">
-                        <span className="mod-key">{modKey}</span>K
-                    </kbd>
+                    <button
+                        className="menu-toggle-btn"
+                        type="button"
+                        aria-label="Toggle menu"
+                        aria-expanded={open}
+                        aria-controls="menu-panel"
+                        onClick={toggleMenu}
+                    >
+                        <svg className="menu-bars" viewBox="0 0 24 24" width="1.2em" height="1.2em" aria-hidden="true">
+                            <path
+                                fill="none"
+                                stroke="currentColor"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                strokeWidth="1.5"
+                                d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"
+                            />
+                        </svg>
+                        <kbd className="menu-kbd">
+                            <span className="mod-key">{modKey}</span>K
+                        </kbd>
+                    </button>
                 </div>
             </div>
             <div
+                id="menu-panel"
                 ref={panelRef}
                 className="menu-panel"
                 hidden={!shown}
@@ -349,6 +389,6 @@ export default function Menu() {
                 </div>
                 <div className="menu-safe"></div>
             </div>
-        </div>
+        </nav>
     );
 }

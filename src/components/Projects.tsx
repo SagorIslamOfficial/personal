@@ -122,7 +122,8 @@ export default function Projects() {
 
     const showLess = () => {
         setShown(VISIBLE_PROJECTS);
-        sectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+        const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        sectionRef.current?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
     };
 
     return (

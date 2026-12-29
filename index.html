@@ -19,14 +19,20 @@
         />
         <meta property="og:type" content="website" />
         <meta property="og:url" content="https://sagorislam.dev/" />
-        <meta property="og:image" content="/assets/images/image-of-md-alamin-islam.png" />
+        <meta property="og:image" content="https://sagorislam.dev/assets/images/image-of-md-alamin-islam.png" />
+        <meta property="og:image:width" content="666" />
+        <meta property="og:image:height" content="666" />
+        <meta property="og:image:alt" content="Muhammad Alamin Islam" />
+        <link rel="canonical" href="https://sagorislam.dev/" />
         <meta name="twitter:card" content="summary" />
+        <meta name="twitter:image" content="https://sagorislam.dev/assets/images/image-of-md-alamin-islam.png" />
         <meta name="twitter:title" content="Muhammad Alamin Islam" />
         <meta
             name="twitter:description"
             content="Full Stack Developer in Dhaka, Bangladesh. Laravel, PHP, React, and WordPress."
         />
-        <meta name="theme-color" content="#fafaf9" />
+        <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fafaf9" />
+        <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1a1918" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
         <link
@@ -36,7 +42,12 @@
         <title>Muhammad Alamin Islam</title>
         <script>
             (() => {
-                const stored = localStorage.getItem("theme");
+                let stored = null;
+                try {
+                    stored = localStorage.getItem("theme");
+                } catch {
+                    stored = null;
+                }
                 const dark =
                     stored === "dark" ||
                     ((!stored || stored === "system") &&

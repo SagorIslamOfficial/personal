@@ -19,7 +19,8 @@ function escapeHtml(text: string): string {
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
 }
 
 function plainBody(message: string): string {
@@ -33,7 +34,7 @@ export function generateEmailHtml(data: EmailTemplateData): string {
     const safeSubject = escapeHtml(subject);
     const body = plainBody(message);
 
-    const replyHref = `mailto:${safeEmail}?subject=${encodeURIComponent(`Re: ${subject}`)}`;
+    const replyHref = `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(`Re: ${subject}`)}`;
 
     return `
 <!DOCTYPE html>

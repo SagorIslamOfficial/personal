@@ -11,14 +11,21 @@ export type ContributionData = {
 
 let cached: ContributionData | null = null;
 
+function isValidContributions(data: unknown): data is ContributionData {
+    return Boolean(data && typeof data === "object" && Array.isArray((data as ContributionData).contributions));
+}
+
 export async function loadContributions(): Promise<ContributionData> {
     if (cached) return cached;
     const fallback = await fetch("/assets/contributions.json");
-    cached = (await fallback.json()) as ContributionData;
+    if (!fallback.ok) throw new Error("Failed to load contributions");
+    const parsed = (await fallback.json()) as unknown;
+    if (!isValidContributions(parsed)) throw new Error("Invalid contributions data");
+    cached = parsed;
     void fetch("https://github-contributions-api.jogruber.de/v4/SagorIslamOfficial?y=last")
         .then((response) => (response.ok ? response.json() : null))
-        .then((data: ContributionData | null) => {
-            if (data) cached = data;
+        .then((data: unknown) => {
+            if (isValidContributions(data)) cached = data;
         })
         .catch(() => {});
     return cached;

@@ -1,25 +1,49 @@
-import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
 import { SITE, SOCIALS, type SocialKind } from "../data/portfolio";
 import { contributionWeeks, loadContributions, type ContributionData, type ContributionDay } from "../lib/contributions";
 import { hasSocialProfile, loadSocialProfile, type SocialProfile } from "../lib/social";
 import { FacebookMark, GithubMark, LinkedinMark, ResumeIcon, VerifiedMark, XMark } from "./icons";
 
-const EMPTY_FORM = { name: "", email: "", subject: "", message: "" };
+const EMPTY_FORM = { name: "", email: "", subject: "", message: "", website: "" };
+
+function isFocusVisible(target: EventTarget | null): boolean {
+    if (!(target instanceof Element)) return false;
+    try {
+        return target.matches(":focus-visible");
+    } catch {
+        return false;
+    }
+}
+
+function safeHttpUrl(raw?: string): string | null {
+    if (!raw) return null;
+    try {
+        const parsed = new URL(raw);
+        return parsed.protocol === "https:" || parsed.protocol === "http:" ? parsed.href : null;
+    } catch {
+        return null;
+    }
+}
 
 function formatCount(value: number | string | null | undefined) {
     return typeof value === "number" ? value.toLocaleString("en-US") : value || "";
 }
 
-function hideBrokenImage(event: { currentTarget: HTMLImageElement }) {
-    event.currentTarget.style.display = "none";
-}
-
 function ProfileImages({ data }: { data: SocialProfile }) {
+    const [coverFailed, setCoverFailed] = useState(false);
+    const [avatarFailed, setAvatarFailed] = useState(false);
+    const coverSrc = safeHttpUrl(data.cover);
+    const avatarSrc = safeHttpUrl(data.avatar);
+
     return (
         <>
-            {data.cover ? <img className="profile-cover" src={data.cover} alt="" onError={hideBrokenImage} /> : null}
+            {coverSrc && !coverFailed ? (
+                <img className="profile-cover" src={coverSrc} alt="" onError={() => setCoverFailed(true)} />
+            ) : null}
             <div className="profile-avatar">
-                {data.avatar ? <img src={data.avatar} alt={data.name} onError={hideBrokenImage} /> : null}
+                {avatarSrc && !avatarFailed ? (
+                    <img src={avatarSrc} alt={data.name} onError={() => setAvatarFailed(true)} />
+                ) : null}
             </div>
         </>
     );
@@ -55,12 +79,11 @@ function GithubCard({ data }: { data: ContributionData }) {
                         const date = new Date(`${cell.dataset.date}T00:00:00Z`);
                         const label = date.toLocaleDateString("en", { day: "numeric", month: "long", timeZone: "UTC" });
                         const tipWidth = 180;
-                        const left = Math.min(
-                            Math.max(cell.offsetLeft + cell.offsetWidth / 2, tipWidth / 2),
-                            graph.clientWidth - tipWidth / 2,
-                        );
+                        const minLeft = Math.min(tipWidth / 2, graph.clientWidth / 2);
+                        const maxLeft = Math.max(minLeft, graph.clientWidth - tipWidth / 2);
+                        const left = Math.min(Math.max(cell.offsetLeft + cell.offsetWidth / 2, minLeft), maxLeft);
                         setTip({
-                            text: `${count} contribution${count > 1 ? "s" : ""} · ${label}`,
+                            text: `${count} contribution${count === 1 ? "" : "s"} · ${label}`,
                             left,
                             top: cell.offsetTop,
                         });
@@ -96,15 +119,19 @@ function SocialCardBody({ kind, profile, contributions }: { kind: SocialKind; pr
         );
     }
     if (kind === "x") {
-        const website = profile.website ? (
-            <a href={profile.websiteUrl || `https://${profile.website}`} target="_blank" rel="noopener noreferrer">
+        const websiteHref = safeHttpUrl(profile.websiteUrl || (profile.website ? `https://${profile.website}` : ""));
+        const profileUrl = safeHttpUrl(profile.url) || "https://x.com/DevSagorIslam";
+        const website = profile.website && websiteHref ? (
+            <a href={websiteHref} target="_blank" rel="noopener noreferrer">
                 {profile.website}
             </a>
         ) : null;
         const meta = [profile.location, website, profile.joined].filter(Boolean);
+        const following = formatCount(profile.following);
+        const followers = formatCount(profile.followers);
         return (
             <div className="profile-card x-profile">
-                <ProfileImages data={profile} />
+                <ProfileImages key={`${profile.network}:${profile.cover}:${profile.avatar}`} data={profile} />
                 <div className="profile-body">
                     <div className="profile-name">
                         {profile.name}
@@ -122,10 +149,22 @@ function SocialCardBody({ kind, profile, contributions }: { kind: SocialKind; pr
                             ))}
                         </p>
                     ) : null}
-                    <p className="profile-stats">
-                        <b>{formatCount(profile.following)}</b> Following <b>{formatCount(profile.followers)}</b> Followers
-                    </p>
-                    <a className="profile-cta x" href={profile.url} target="_blank" rel="noopener noreferrer">
+                    {following || followers ? (
+                        <p className="profile-stats">
+                            {following ? (
+                                <>
+                                    <b>{following}</b> Following
+                                </>
+                            ) : null}
+                            {following && followers ? " " : null}
+                            {followers ? (
+                                <>
+                                    <b>{followers}</b> Followers
+                                </>
+                            ) : null}
+                        </p>
+                    ) : null}
+                    <a className="profile-cta x" href={profileUrl} target="_blank" rel="noopener noreferrer">
                         Follow
                     </a>
                 </div>
@@ -133,11 +172,12 @@ function SocialCardBody({ kind, profile, contributions }: { kind: SocialKind; pr
         );
     }
     if (kind === "linkedin") {
+        const profileUrl = safeHttpUrl(profile.url) || "https://www.linkedin.com/in/sagorislamofficial";
         const stats = [profile.followers, profile.connections].filter(Boolean).join(" · ");
         const headline = [profile.company, profile.school].filter(Boolean).join(" · ");
         return (
             <div className="profile-card linkedin-profile">
-                <ProfileImages data={profile} />
+                <ProfileImages key={`${profile.network}:${profile.cover}:${profile.avatar}`} data={profile} />
                 <div className="profile-body">
                     <div className="profile-name">{profile.name}</div>
                     {headline ? <p className="profile-meta linkedin-headline">{headline}</p> : null}
@@ -145,10 +185,10 @@ function SocialCardBody({ kind, profile, contributions }: { kind: SocialKind; pr
                     {stats ? <p className="profile-stats">{stats}</p> : null}
                     {profile.about ? <p className="profile-bio">{profile.about}</p> : null}
                     <div className="profile-actions">
-                        <a className="profile-cta linkedin" href={profile.url} target="_blank" rel="noopener noreferrer">
+                        <a className="profile-cta linkedin" href={profileUrl} target="_blank" rel="noopener noreferrer">
                             Follow
                         </a>
-                        <a className="profile-cta linkedin-secondary" href={profile.url} target="_blank" rel="noopener noreferrer">
+                        <a className="profile-cta linkedin-secondary" href={profileUrl} target="_blank" rel="noopener noreferrer">
                             View profile
                         </a>
                     </div>
@@ -156,6 +196,7 @@ function SocialCardBody({ kind, profile, contributions }: { kind: SocialKind; pr
             </div>
         );
     }
+    const profileUrl = safeHttpUrl(profile.url) || "https://www.facebook.com/SagorIslamOfficial";
     const facebookMeta = [profile.location, profile.education, ...(profile.details || [])]
         .filter((item): item is string => Boolean(item))
         .filter((item, index, list) => list.indexOf(item) === index)
@@ -163,7 +204,7 @@ function SocialCardBody({ kind, profile, contributions }: { kind: SocialKind; pr
         .slice(0, 4);
     return (
         <div className="profile-card facebook-profile">
-            <ProfileImages data={profile} />
+            <ProfileImages key={`${profile.network}:${profile.cover}:${profile.avatar}`} data={profile} />
             <div className="profile-body">
                 <div className="profile-name">{profile.name}</div>
                 <div className="profile-handle">{profile.handle}</div>
@@ -173,7 +214,7 @@ function SocialCardBody({ kind, profile, contributions }: { kind: SocialKind; pr
                     </p>
                 ))}
                 {profile.locked ? <p className="profile-lock">This profile is locked. Only friends can see what is shared.</p> : null}
-                <a className="profile-cta facebook" href={profile.url} target="_blank" rel="noopener noreferrer">
+                <a className="profile-cta facebook" href={profileUrl} target="_blank" rel="noopener noreferrer">
                     View profile
                 </a>
             </div>
@@ -190,12 +231,15 @@ function SocialIcon({ kind }: { kind: SocialKind }) {
 
 export default function Hero() {
     const emailWrap = useRef<HTMLDivElement>(null);
+    const copyBtnRef = useRef<HTMLButtonElement>(null);
+    const previousFocusRef = useRef<HTMLElement | null>(null);
     const socialsRef = useRef<HTMLDivElement>(null);
     const cardRef = useRef<HTMLDivElement>(null);
     const innerRef = useRef<HTMLDivElement>(null);
     const [copied, setCopied] = useState(false);
     const [contactOpen, setContactOpen] = useState(false);
     const [contactLeaving, setContactLeaving] = useState(false);
+    const [contactBelow, setContactBelow] = useState(false);
     const [form, setForm] = useState(EMPTY_FORM);
     const [status, setStatus] = useState("");
     const [statusError, setStatusError] = useState(false);
@@ -208,9 +252,19 @@ export default function Hero() {
     const [contributions, setContributions] = useState<ContributionData | null>(null);
     const cardIndex = useRef(-1);
     const requestId = useRef(0);
+    const copyTimer = useRef(0);
     const hideCardTimer = useRef(0);
     const contactCloseTimer = useRef(0);
     const cardCloseTimer = useRef(0);
+
+    useEffect(() => {
+        return () => {
+            window.clearTimeout(copyTimer.current);
+            window.clearTimeout(hideCardTimer.current);
+            window.clearTimeout(contactCloseTimer.current);
+            window.clearTimeout(cardCloseTimer.current);
+        };
+    }, []);
 
     const copyEmail = async () => {
         try {
@@ -227,26 +281,50 @@ export default function Hero() {
             field.remove();
         }
         setCopied(true);
-        window.setTimeout(() => setCopied(false), 3000);
+        window.clearTimeout(copyTimer.current);
+        copyTimer.current = window.setTimeout(() => setCopied(false), 3000);
     };
 
     const openContact = () => {
         window.clearTimeout(contactCloseTimer.current);
+        if (document.activeElement instanceof HTMLElement && !emailWrap.current?.contains(document.activeElement)) {
+            previousFocusRef.current = document.activeElement;
+        }
+        if (status && !statusError) {
+            setStatus("");
+            setStatusError(false);
+            setForm(EMPTY_FORM);
+        }
+        const rect = emailWrap.current?.getBoundingClientRect();
+        setContactBelow(Boolean(rect && rect.top - 120 < 320));
         setContactLeaving(false);
         setContactOpen(true);
     };
 
-    const hideContact = () => {
-        setContactLeaving(true);
-        window.clearTimeout(contactCloseTimer.current);
-        contactCloseTimer.current = window.setTimeout(() => {
-            setContactOpen(false);
-            setContactLeaving(false);
-            setStatus("");
-            setStatusError(false);
-            setForm(EMPTY_FORM);
-        }, 150);
-    };
+    const hideContact = useCallback(
+        (options?: { reset?: boolean; restoreFocus?: boolean }) => {
+            const shouldReset = options?.reset ?? (Boolean(status) && !statusError);
+            const restoreFocus = options?.restoreFocus ?? false;
+            setContactLeaving(true);
+            window.clearTimeout(contactCloseTimer.current);
+            contactCloseTimer.current = window.setTimeout(() => {
+                setContactOpen(false);
+                setContactLeaving(false);
+                if (shouldReset) {
+                    setStatus("");
+                    setStatusError(false);
+                    setForm(EMPTY_FORM);
+                }
+                if (restoreFocus) {
+                    const target = previousFocusRef.current?.isConnected
+                        ? previousFocusRef.current
+                        : copyBtnRef.current;
+                    target?.focus();
+                }
+            }, 150);
+        },
+        [status, statusError],
+    );
 
     const submitContact = async (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
@@ -258,6 +336,7 @@ export default function Hero() {
             email: form.email.trim(),
             subject: form.subject.trim(),
             message: form.message.trim(),
+            website: form.website.trim(),
         };
         try {
             const response = await fetch("/contact", {
@@ -290,12 +369,24 @@ export default function Hero() {
 
     const placeCard = (link: HTMLElement, instant: boolean) => {
         const card = cardRef.current;
-        if (!card) return;
-        const center = link.offsetLeft + link.offsetWidth / 2;
+        const socials = socialsRef.current;
+        if (!card || !socials) return;
+        let center = link.offsetLeft + link.offsetWidth / 2;
         card.style.transitionDuration = instant ? "0s" : "";
-        card.style.left = `${center}px`;
         card.style.removeProperty("width");
         card.style.removeProperty("height");
+        const cardWidth = card.offsetWidth;
+        if (cardWidth > 0) {
+            const margin = 12;
+            const socialsRect = socials.getBoundingClientRect();
+            const minCenter = margin - socialsRect.left + cardWidth / 2;
+            const maxCenter = window.innerWidth - margin - socialsRect.left - cardWidth / 2;
+            center =
+                maxCenter < minCenter
+                    ? window.innerWidth / 2 - socialsRect.left
+                    : Math.min(Math.max(center, minCenter), maxCenter);
+        }
+        card.style.left = `${center}px`;
         if (instant) {
             window.setTimeout(() => {
                 card.style.transitionDuration = "";
@@ -366,9 +457,29 @@ export default function Hero() {
             if (hasDraft) return;
             hideContact();
         };
+        const onKeyDown = (event: KeyboardEvent) => {
+            if (event.key !== "Escape" || sending) return;
+            event.preventDefault();
+            hideContact({ restoreFocus: true });
+        };
         document.addEventListener("pointerdown", onPointerDown);
-        return () => document.removeEventListener("pointerdown", onPointerDown);
-    }, [contactOpen, sending, status, statusError, form]);
+        document.addEventListener("keydown", onKeyDown);
+        return () => {
+            document.removeEventListener("pointerdown", onPointerDown);
+            document.removeEventListener("keydown", onKeyDown);
+        };
+    }, [contactOpen, sending, status, statusError, form, hideContact]);
+
+    useEffect(() => {
+        if (!cardKind) return;
+        const onKeyDown = (event: KeyboardEvent) => {
+            if (event.key !== "Escape") return;
+            event.preventDefault();
+            hideCard();
+        };
+        document.addEventListener("keydown", onKeyDown);
+        return () => document.removeEventListener("keydown", onKeyDown);
+    }, [cardKind]);
 
     useLayoutEffect(() => {
         if (!cardKind || !cardRef.current || !innerRef.current) return;
@@ -402,21 +513,33 @@ export default function Hero() {
                     onPointerEnter={(event) => {
                         if (event.pointerType === "mouse") openContact();
                     }}
-                    onFocus={openContact}
                 >
                     <button
+                        ref={copyBtnRef}
                         className="copy-email"
                         type="button"
+                        aria-expanded={contactOpen}
+                        aria-controls="contact-popup"
                         data-copied={copied ? "true" : undefined}
-                        onClick={() => void copyEmail()}
+                        onFocus={(event) => {
+                            if (isFocusVisible(event.target)) openContact();
+                        }}
+                        onClick={() => {
+                            void copyEmail();
+                            if (window.matchMedia("(pointer: coarse)").matches) openContact();
+                        }}
                     >
                         <span className="copy-label">Copy my email</span>
                         <span className="copied-label" aria-hidden="true">
                             Email copied!
                         </span>
                     </button>
+                    <span className="sr-only" role="status" aria-live="polite">
+                        {copied ? "Email copied to clipboard" : ""}
+                    </span>
                     <div
-                        className={`hover-card contact-popup${contactLeaving ? " is-leaving" : ""}`}
+                        id="contact-popup"
+                        className={`hover-card contact-popup${contactBelow ? " is-below" : ""}${contactLeaving ? " is-leaving" : ""}`}
                         hidden={!contactOpen}
                     >
                         <div className="contact-inner">
@@ -432,7 +555,7 @@ export default function Hero() {
                                     type="button"
                                     className="contact-close"
                                     aria-label="Close"
-                                    onClick={() => hideContact()}
+                                    onClick={() => hideContact({ restoreFocus: true })}
                                 >
                                     <svg viewBox="0 0 24 24" aria-hidden="true">
                                         <path
@@ -459,6 +582,7 @@ export default function Hero() {
                                         type="text"
                                         autoComplete="name"
                                         placeholder="e.g. Amin Muhammad"
+                                        maxLength={120}
                                         required
                                         value={form.name}
                                         onChange={(event) => setForm((current) => ({ ...current, name: event.target.value }))}
@@ -471,6 +595,7 @@ export default function Hero() {
                                         type="email"
                                         autoComplete="email"
                                         placeholder="e.g. amin@example.com"
+                                        maxLength={254}
                                         required
                                         value={form.email}
                                         onChange={(event) => setForm((current) => ({ ...current, email: event.target.value }))}
@@ -482,6 +607,7 @@ export default function Hero() {
                                         name="subject"
                                         type="text"
                                         placeholder="Regarding your project..."
+                                        maxLength={200}
                                         required
                                         value={form.subject}
                                         onChange={(event) => setForm((current) => ({ ...current, subject: event.target.value }))}
@@ -493,11 +619,22 @@ export default function Hero() {
                                         name="message"
                                         rows={2}
                                         placeholder="Write your message here..."
+                                        maxLength={5000}
                                         required
                                         value={form.message}
                                         onChange={(event) => setForm((current) => ({ ...current, message: event.target.value }))}
                                     />
                                 </label>
+                                <input
+                                    className="contact-hp"
+                                    name="website"
+                                    type="text"
+                                    tabIndex={-1}
+                                    autoComplete="off"
+                                    aria-hidden="true"
+                                    value={form.website}
+                                    onChange={(event) => setForm((current) => ({ ...current, website: event.target.value }))}
+                                />
                                 <button className="send-btn" type="submit" disabled={sending}>
                                     {sending ? "Sending..." : "Send message"}
                                 </button>

@@ -1,4 +1,4 @@
-import { fetchSocialProfile } from "../lib/socialProfile";
+import { fetchSocialProfile } from "../lib/socialProfile.ts";
 
 export async function onRequestGet(context: { request: Request }) {
     const network = new URL(context.request.url).searchParams.get("network") || "";

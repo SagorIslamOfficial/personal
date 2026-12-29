@@ -1,3 +1,4 @@
+// Mirrors SocialProfile in functions/lib/socialProfile.ts.
 export type SocialProfile = {
     network: "x" | "linkedin" | "facebook";
     name: string;
@@ -5,6 +6,7 @@ export type SocialProfile = {
     bio?: string;
     about?: string;
     location?: string;
+    hometown?: string;
     education?: string;
     company?: string;
     school?: string;
@@ -14,6 +16,7 @@ export type SocialProfile = {
     following?: number | null;
     followers?: number | string | null;
     connections?: string;
+    posts?: number | null;
     verified?: boolean;
     locked?: boolean;
     details?: string[];
@@ -30,12 +33,13 @@ export function loadSocialProfile(network: string) {
     const pending = fetch(`/api/social-profile?network=${encodeURIComponent(network)}`)
         .then(async (response) => {
             const raw = await response.text();
-            let data: (SocialProfile & { error?: string }) | null = null;
+            let data: (SocialProfile & { error?: string }) | null;
             try {
                 data = JSON.parse(raw) as SocialProfile & { error?: string };
             } catch {
                 throw new Error(raw.trim() || "Profile fetch failed");
             }
+            if (!data || typeof data !== "object") throw new Error("Profile fetch failed");
             if (!response.ok) throw new Error(data.error || "Profile fetch failed");
             return data;
         })

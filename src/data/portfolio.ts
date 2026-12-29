@@ -40,7 +40,11 @@ export const STACK: StackItem[] = [
 const stackByName = Object.fromEntries(STACK.map((item) => [item.name, item]));
 
 function chips(...names: string[]): StackItem[] {
-    return names.map((name) => stackByName[name]);
+    return names.map((name) => {
+        const item = stackByName[name];
+        if (!item) throw new Error(`Unknown stack item: ${name}`);
+        return item;
+    });
 }
 
 export type Job = {
@@ -196,7 +200,7 @@ export const PROJECTS: Project[] = [
     {
         title: "Portfolio",
         description: "Personal portfolio website with projects, experience, and contact.",
-        stack: ["React", "TypeScript", "Vite", "Tailwind"],
+        stack: ["React", "TypeScript", "Vite", "CSS"],
         images: preview("portfolio"),
         imageLabels: ["Homepage", "Workspace", "Editor", "Code"],
         code: "https://github.com/SagorIslamOfficial/personal",
@@ -206,4 +210,3 @@ export const PROJECTS: Project[] = [
 
 export const VISIBLE_PROJECTS = 4;
 export const VISIBLE_JOBS = 2;
-export const VISIBLE_BULLETS = 7;

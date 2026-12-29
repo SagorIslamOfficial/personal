@@ -12,6 +12,7 @@
         "lint": "eslint .",
         "preview": "vite preview",
         "pages:dev": "bun run build && wrangler pages dev dist",
+        "test": "bun test",
         "type-check": "tsc -b --pretty false"
     },
     "dependencies": {
