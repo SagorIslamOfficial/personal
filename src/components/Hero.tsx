@@ -168,19 +168,22 @@ export default function Hero() {
             <h1>{SITE.name} (Sagor)</h1>
             <div className="lede">
                 <p>
-                    👋 Hey! I'm a <strong>full-stack developer</strong> with 4+ years of experience building with
-                    Laravel, PHP, React, WordPress, Shopify, and AI tools. Based in <strong>Dhaka, Bangladesh 🇧🇩</strong>,
-                    I'm interested in working <strong>remotely and locally</strong>.
+                    👋 Hey! I'm a <strong>Full-Stack Developer</strong> &amp;{" "}
+                    <strong>Forward Deployed Engineer (FDE)</strong> with 4+ years partnering directly with clients
+                    and teams to turn manual workflows into shipped software using Laravel, PHP, React, WordPress,
+                    Shopify, and AI tools. Based in <strong>Dhaka, Bangladesh 🇧🇩</strong>, open to{" "}
+                    <strong>remote and local</strong> roles.
                 </p>
                 <p>
-                    Most recently at <strong>bPlugins</strong>, I built a full-stack Laravel, React, and Inertia{" "}
-                    <ExternalLink href={SITE.erpDemo}>ERP</ExternalLink> product, from UI
-                    and APIs to DevOps and CI/CD. Previously at <strong>ThemeXpert</strong>, I shipped WordPress
-                    plugins, tools, and Joomla templates for a global audience.
+                    Most recently at <strong>bPlugins</strong>, I owned a custom{" "}
+                    <ExternalLink href={SITE.erpDemo}>ERP</ExternalLink> for platinumys.com end-to-end, from
+                    stakeholder feedback and UI to Laravel/React APIs, VPS ops, and CI/CD. Previously at{" "}
+                    <strong>ThemeXpert</strong>, I shipped WordPress plugins, AI tools, and Joomla templates while
+                    supporting customers directly.
                 </p>
                 <p>
-                    On the side, I create ⭐ <strong>open-source</strong> projects and contribute to the ecosystem,
-                    with merged PRs in <strong>Laravel</strong> (Pail, Docs) and <strong>JetBrains</strong>.
+                    On the side, I build ⭐ <strong>open-source</strong> projects and fix real-world issues, with
+                    merged PRs in <strong>Laravel</strong> (Pail, Docs) and <strong>JetBrains</strong>.
                 </p>
             </div>
             <div className="contact-row">

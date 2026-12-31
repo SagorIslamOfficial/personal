@@ -93,22 +93,40 @@ export const JOBS: Job[] = [
         logo: "/assets/companies/bplugins.png",
         bullets: [
             {
+                label: "Product:",
                 parts: [
-                    "Completed a custom ",
+                    "Replaced manual menswear-shop workflows with a role-based custom ",
                     { text: "ERP (demo)", href: SITE.erpDemo },
                     " for ",
                     { text: "platinumys.com", href: "https://platinumys.com/" },
-                    " using Laravel, React.js, Inertia.js, and MySQL.",
+                    "—owned solo from stakeholder feedback and UI design through Laravel, React, Inertia, and MySQL.",
                 ],
-                tip: "End-to-end ERP demo spanning backend, database, and React UI.",
+                tip: "Solo end-to-end delivery spanning discovery, UI, backend, database, and deployment.",
+                subBullets: [
+                    {
+                        label: "Modules:",
+                        parts: [
+                            "Sales, orders, catalog, stock movement, customer profiles, production, quality control, tailor management, finance, reporting, administration, and more.",
+                        ],
+                    },
+                    {
+                        label: "Access & Quality:",
+                        parts: [
+                            "User roles & permissions, automated tests, configurable per-shop module toggles, production-to-QC handoff, courier integration settings, and more.",
+                        ],
+                    },
+                ],
             },
             {
-                parts: ["Designed the UI and managed the DevOps infrastructure, including the CI/CD pipeline."],
-                tip: "Handled interface design alongside deployment automation.",
+                label: "DevOps & Delivery:",
+                parts: [
+                    "Set up and managed VPS, Nginx, SSL, automated backups, and GitHub Actions CI/CD—iterating directly with stakeholders through the live demo handoff.",
+                ],
+                tip: "Owned infrastructure and automated release pipeline end-to-end.",
             },
         ],
         stack: chips("Laravel", "React", "Inertia", "MySQL"),
-        extraStack: chips("PHP", "TypeScript", "JavaScript", "DevOps", "CI/CD", "Git"),
+        extraStack: chips("PHP", "TypeScript", "JavaScript", "DevOps", "CI/CD", "VPS", "Git"),
     },
     {
         period: "Nov 2024 - Nov 2025 · Shyamoli, Dhaka",
@@ -120,7 +138,7 @@ export const JOBS: Job[] = [
             {
                 label: "WordPress:",
                 parts: [
-                    "Main responsibilities include building new plugins, fixing issues, and implementing new features in existing plugins.",
+                    "Fixed payment, WooCommerce/EDD, and plugin bugs while shipping new features, AI-assisted SEO workflows, and Gutenberg blocks.",
                 ],
                 subBullets: [
                     {
@@ -147,7 +165,7 @@ export const JOBS: Job[] = [
                             { text: "PixelYourSite", href: "https://www.pixelyoursite.com/" },
                             "), ",
                             { text: "Trust Badges", href: "https://wordpress.org/plugins/trust-badges/" },
-                            ", Image SEO AI, and Gutenberg Blocks.",
+                            ", Image SEO AI (auto-generated alt text, titles, and descriptions via WordPress media hooks & AI API to replace manual SEO entry), and Gutenberg Blocks.",
                         ],
                     },
                 ],
@@ -155,22 +173,24 @@ export const JOBS: Job[] = [
             {
                 label: "Joomla:",
                 parts: [
-                    "Creating new templates, custom layouts with unique UI designs, and developing new elements for the ",
+                    "Built custom templates, layouts, and elements—including Morph Pro template work and ",
                     { text: "Quix Builder", href: "https://www.themexpert.com/quix-pagebuilder" },
-                    ".",
+                    " (Quix Pro) elements.",
                 ],
             },
             {
-                label: "Tools:",
+                label: "AI Tools:",
                 parts: [
-                    "Building small tools for ThemeXpert and ",
+                    "Built utility tools for ThemeXpert and AI tools for ",
                     { text: "ThriveDesk Tools", href: "https://www.thrivedesk.com/tools/" },
                     ".",
                 ],
             },
             {
-                label: "Technical Support Engineer:",
-                parts: ["Providing support to customers regarding products."],
+                label: "Customer Support:",
+                parts: [
+                    "Resolved product issues directly as a Technical Support Engineer, feeding customer feedback back into fixes and feature updates.",
+                ],
             },
         ],
         stack: chips("PHP", "WordPress", "Joomla", "React"),
@@ -184,23 +204,15 @@ export const JOBS: Job[] = [
         logo: "/assets/companies/adency.png",
         bullets: [
             {
-                label: "Key responsibility:",
+                label: "Existing Software:",
                 parts: [
-                    "Developed a new HR management software, improved existing applications, and provided IT support across all departments.",
+                    "Fixed bugs and stability issues across employee, user, and document-management modules while providing IT support across departments.",
                 ],
-                subBullets: [
-                    {
-                        label: "New Software:",
-                        parts: [
-                            "Built an HR management system from scratch, including most of the CRUD functionalities.",
-                        ],
-                    },
-                    {
-                        label: "Existing Software:",
-                        parts: [
-                            "Fixed and maintained existing software, ensuring stability, improved performance, and feature optimization.",
-                        ],
-                    },
+            },
+            {
+                label: "New HRM:",
+                parts: [
+                    "Kicked off a replacement Laravel HR management system and completed the user, role, and permission module.",
                 ],
             },
         ],
@@ -212,26 +224,16 @@ export const JOBS: Job[] = [
         role: "Full Stack Web Developer at a Startup Investment Company",
         bullets: [
             {
-                label: "Development:",
+                label: "Product:",
                 parts: [
-                    "Created new websites using Laravel with a custom dashboard, strong security measures, and redesigned existing sites. Performed bug identification, debugging, and final release.",
+                    "Gathered requirements directly from founders/clients, designed layouts in Figma, and delivered the full company site (0–100%) in Laravel with a custom dashboard and security hardening.",
                 ],
             },
             {
-                label: "Server:",
+                label: "WordPress & Ops:",
                 parts: [
-                    "Managed server security and performance, utilizing GitHub and SSH for seamless local and remote deployments.",
+                    "Built and fixed WordPress/Elementor sites, handled internal technical operations, and managed server security, caching, speed fixes, and SSH/GitHub deployments.",
                 ],
-            },
-            {
-                label: "WordPress:",
-                parts: [
-                    "Developed and customized WordPress websites using Elementor and premium plugins, while also resolving performance issues.",
-                ],
-            },
-            {
-                label: "Design:",
-                parts: ["Designed demo, office, and client websites using Figma (basic proficiency)."],
             },
         ],
         stack: chips("Laravel", "PHP", "MySQL", "JavaScript"),
@@ -485,16 +487,16 @@ export const NOTES: Note[] = [
         slug: "laravel-inertia-react-erp",
         date: "Jun 2026",
         readTime: "3 min read",
-        title: "Why Inertia worked well for a custom ERP",
-        summary: "Connecting Laravel, React, and MySQL into one product without maintaining a separate REST layer.",
+        title: "Turning manual shop workflows into a custom ERP",
+        summary: "Building the platinumys.com menswear ERP end-to-end with Laravel, React, Inertia, MySQL, and automated CI/CD.",
         paragraphs: [
-            "At bPlugins, I built a custom ERP product for platinumys.com spanning UI design, backend logic, database modeling, DevOps, and CI/CD. For business software with lots of forms, permissions, and tables, duplicating validation and API contracts between frontend and backend quickly slows delivery.",
-            "Pairing Laravel with React via Inertia kept routing, auth, and validation in one place while still delivering responsive, interactive React screens backed by MySQL.",
+            "At bPlugins, I built a custom ERP (demo) for platinumys.com—a tailored menswear shop—to replace manual tracking with one role-based system. I owned the full loop solo: gathering stakeholder feedback, designing the UI, writing backend and frontend code, and setting up the VPS, Nginx, SSL, backups, and GitHub Actions CI/CD.",
+            "The system ties together sales, orders, catalog, stock movement, customer profiles, production, quality control, tailor management, finance, reporting, user roles & permissions, automated tests, configurable per-shop module toggles, production-to-QC handoffs, courier integration settings, and more. Pairing Laravel with React through Inertia kept auth, roles, and validation in one place instead of maintaining a separate REST API layer.",
         ],
         takeaways: [
-            "Inertia removes boilerplate API glue when the frontend and backend ship together.",
-            "Keeping auth and validation server-side avoids drift across modules.",
-            "Automating builds and deploys with CI/CD makes rapid iteration much safer.",
+            "Start with the operator's real handoffs—sales, production, QC, and delivery—before picking abstractions.",
+            "Inertia removes boilerplate API glue when backend and frontend ship together as one team.",
+            "Shipping with VPS hardening, automated backups, and CI/CD keeps stakeholder demos fast and reliable.",
         ],
         link: { label: "Open ERP Demo", href: SITE.erpDemo },
     },
