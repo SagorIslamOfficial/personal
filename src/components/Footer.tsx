@@ -9,7 +9,7 @@ export default function Footer() {
                 <GithubMark />
                 See it all on GitHub
             </ExternalLink>
-            <span>© Copyright 2026 - All rights reserved</span>
+            <span>© Copyright {new Date().getFullYear()} - All rights reserved</span>
         </footer>
     );
 }
